@@ -39,3 +39,7 @@
 ## Step 8: Local Python 3.12 Installation
 - **Action:** Verified local toolchain (`Node.js v22.19.0` present; `ffmpeg` missing) and installed **Python 3.12.10** via `winget`.
 - **Next:** Awaiting user answers to the 5 implementation-plan questions (ASR runtime, Supabase readiness, team/time split, `ffmpeg` setup, and demo language scope).
+
+## Step 9: Complete Implementation Plan
+- **Action:** Created `docs/IMPLEMENTATION_PLAN.md` detailing the minimal repo structure, Supabase SQL schema, remote-GPU `omniASR-CTC-300M` service, WAXAL streaming evaluation, deterministic Amharic extractor + 20-case synthetic test suite, FastAPI endpoints, React/Vite UI components, 4-person parallel tracks, and Tibeb Events submission checklist.
+- **Next:** Create `feat/asr-eval` or `feat/backend` branch and begin Phase 0/1 once the user confirms.
