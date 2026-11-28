@@ -63,3 +63,8 @@
 ## Step 13: Phase 3 FastAPI + Supabase client (2026-11-28)
 - **Action:** Branch `feat/phase-3-api`. Added `backend/db.py` (httpx PostgREST) and `backend/main.py` endpoints: `/health`, `/api/transcribe-and-extract`, `/api/extract`, `/api/reports` CRUD-lite.
 - **Next:** Phase 4 React UI matching FieldVoice dark/red showcase.
+
+## Step 14: Phase 4 UI from showcase mock (2026-11-28)
+- **Action:** Branch `feat/phase-4-ui`. Built React+Vite+Tailwind mobile shell matching `docs/assets/FieldVoice_UI_Showcase.jpg`: splash, home, record (pulse/waveform), review with badges, reports filters, detail, success confetti, profile, bottom nav. ASR-down path uses paste-transcript fallback.
+- **Verify:** `npm run build` succeeds.
+- **Next:** Phase 5 README, WAXAL eval script, demo notes.
