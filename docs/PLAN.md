@@ -67,9 +67,12 @@ One clean, single-page workflow (plus a compact History tab/drawer):
 
 ### 1. Immediate Blocking Question: What is the Organizer-Provided ASR Model?
 - **Primary approach:** Use **Meta Omnilingual ASR (`facebook/omniASR-CTC-300M`)** (MIT License, open-source, self-hosted, supports both Amharic `amh_Ethi` and Afaan Oromo `orm_Latn`).
+- **Hardware Constraint (Verified):** Target dev laptop is **CPU-only (Intel UHD, no discrete GPU)** with **16 GB RAM (only ~3.2 GB available)** and **Mobile Cellular** connection.
+  - **Remote Open-Source GPU (Recommended):** Run `omniASR-CTC-300M` (or `1B`) in a **self-hosted Hugging Face Space / Google Colab FastAPI endpoint** so local RAM stays free and inference is fast (<2s).
+  - **Local CPU Fallback:** Test `omniASR-CTC-300M` locally only with other apps closed (tight on ~3.2 GB free RAM), or keep `faster-whisper` (`int8`) as an emergency low-RAM local fallback.
 - **Strictly excluded:** Proprietary/private APIs (e.g., Addis AI) and Leyu finished products / Leyu pretrained models (explicitly out of scope per the Hackathon Resource Guide).
-- **Evaluation Dataset (from Official Guide):** **WAXAL** (`amh_asr_v2` for Amharic, `orm_asr_v2` for Afaan Oromo; Digital Umuganda AfriVoice, **CC BY-SA 4.0**). Reserve unseen clips for WER/CER evaluation.
-- **Hardware & Audio:** Check local GPU/CPU speed; normalize all incoming audio to **16 kHz mono WAV** via `ffmpeg`.
+- **Evaluation Dataset (from Official Guide):** **WAXAL** (`amh_asr_v2` for Amharic, `orm_asr_v2` for Afaan Oromo; Digital Umuganda AfriVoice, **CC BY-SA 4.0**). Use streaming (`streaming=True`) for small samples over cellular to avoid downloading full datasets.
+- **Audio:** Normalize all incoming audio to **16 kHz mono WAV** via `ffmpeg`.
 
 ### 2. Separate ASR and Extraction Pipelines
 - **Stage 1 — ASR (`asr.py`):**

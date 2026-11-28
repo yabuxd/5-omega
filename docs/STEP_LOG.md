@@ -27,3 +27,7 @@
   - **Out-of-Scope Enforcement:** Confirmed **Leyu finished products and Leyu pretrained models are out of scope** and excluded.
   - **ASR Model:** Selected **Meta `facebook/omniASR-CTC-300M`** (MIT License, open-source, self-hosted, supports both Amharic and Afaan Oromo).
   - **Submission Checklist:** Added **Tibeb Events** deliverables (repo, pitch deck, live demo link if deployed, backup recording, test evidence, source links/versions/licenses) to `docs/PLAN.md`.
+
+## Step 6: Hardware Reality Check
+- **Observation:** Inspected dev machine Task Manager: **CPU-only (Intel UHD Graphics)**, **16.0 GB RAM with 12.6 GB in use (~3.2 GB available)**, and **Mobile Cellular** network.
+- **Decision:** Avoid loading 1B+ models locally (OOM/CPU bottleneck) and avoid full dataset downloads over cellular (`streaming=True` on WAXAL). Plan for self-hosted remote GPU inference (HF Space / Colab FastAPI) for `omniASR-CTC-300M`/`1B`, or close background apps to benchmark `omniASR-CTC-300M` locally.
