@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import BottomNav from './components/BottomNav'
+import { DesktopNav, MobileBottomNav } from './components/AppNav'
 import {
   HomeScreen,
   ManualTranscriptFallback,
@@ -52,6 +52,7 @@ export default function App() {
   const [error, setError] = useState('')
 
   const showNav = ['home', 'reports', 'profile'].includes(screen)
+  const isSplash = screen === 'splash'
 
   const refreshReports = useCallback(async () => {
     try {
@@ -99,11 +100,7 @@ export default function App() {
       setScreen('review')
     } catch (err) {
       setError(err.message || 'Transcription failed')
-      if (err.status === 503) {
-        setScreen('manual')
-      } else {
-        setScreen('manual')
-      }
+      setScreen('manual')
     } finally {
       setBusy(false)
     }
@@ -183,85 +180,93 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-svh items-center justify-center bg-[#050506] p-3 sm:p-6">
-      <div className="relative h-[min(860px,100svh)] w-full max-w-[420px] overflow-hidden rounded-[2rem] border border-[var(--fv-line)] bg-[var(--fv-bg)] shadow-[0_30px_80px_rgba(0,0,0,0.55)]">
-        {screen === 'splash' && (
-          <SplashScreen
-            onStart={() => {
-              setScreen('home')
-              setNav('home')
-            }}
-          />
-        )}
-        {screen === 'home' && (
-          <HomeScreen
-            recent={reports[0]}
-            onRecord={() => {
-              setError('')
-              setScreen('record')
-            }}
-            onUpload={processAudioFile}
-            onOpenReports={() => goNav('reports')}
-          />
-        )}
-        {screen === 'record' && (
-          <RecordScreen
-            onBack={() => setScreen('home')}
-            onStopBlob={onStopBlob}
-            busy={busy}
-            error={error}
-          />
-        )}
-        {screen === 'manual' && (
-          <ManualTranscriptFallback
-            onBack={() => setScreen('home')}
-            onSubmit={onManualExtract}
-            error={error}
-          />
-        )}
-        {screen === 'review' && (
-          <ReviewScreen
-            draft={draft}
-            setDraft={setDraft}
-            fieldStatus={fieldStatus}
-            warnings={warnings}
-            audioUrl={audioUrl}
-            busy={busy}
-            error={error}
-            onReextract={onReextract}
-            onSave={onSave}
-            onBack={() => setScreen('home')}
-          />
-        )}
-        {screen === 'success' && (
-          <SuccessScreen
-            onHome={() => {
-              setDraft(emptyDraft())
-              setFieldStatus(emptyStatus())
-              setWarnings([])
-              setScreen('home')
-              setNav('home')
-            }}
-          />
-        )}
-        {screen === 'reports' && (
-          <ReportsScreen
-            reports={reports}
-            filter={filter}
-            setFilter={setFilter}
-            onOpen={(r) => {
-              setSelected(r)
-              setScreen('detail')
-            }}
-            onBack={() => goNav('home')}
-          />
-        )}
-        {screen === 'detail' && (
-          <ReportDetailScreen report={selected} onBack={() => setScreen('reports')} />
-        )}
-        {screen === 'profile' && <ProfileScreen />}
+    <div className="flex min-h-svh bg-[var(--fv-bg)] text-[var(--fv-text)]">
+      {showNav && <DesktopNav active={nav} onChange={goNav} />}
 
-        {showNav && <BottomNav active={nav} onChange={goNav} />}
+      <div className="flex min-h-svh min-w-0 flex-1 flex-col">
+        <main
+          className={`relative flex min-h-0 flex-1 flex-col ${
+            showNav ? 'pb-[4.75rem] md:pb-0' : ''
+          }`}
+        >
+          {isSplash && (
+            <SplashScreen
+              onStart={() => {
+                setScreen('home')
+                setNav('home')
+              }}
+            />
+          )}
+          {screen === 'home' && (
+            <HomeScreen
+              recent={reports[0]}
+              onRecord={() => {
+                setError('')
+                setScreen('record')
+              }}
+              onUpload={processAudioFile}
+              onOpenReports={() => goNav('reports')}
+            />
+          )}
+          {screen === 'record' && (
+            <RecordScreen
+              onBack={() => setScreen('home')}
+              onStopBlob={onStopBlob}
+              busy={busy}
+              error={error}
+            />
+          )}
+          {screen === 'manual' && (
+            <ManualTranscriptFallback
+              onBack={() => setScreen('home')}
+              onSubmit={onManualExtract}
+              error={error}
+            />
+          )}
+          {screen === 'review' && (
+            <ReviewScreen
+              draft={draft}
+              setDraft={setDraft}
+              fieldStatus={fieldStatus}
+              warnings={warnings}
+              audioUrl={audioUrl}
+              busy={busy}
+              error={error}
+              onReextract={onReextract}
+              onSave={onSave}
+              onBack={() => setScreen('home')}
+            />
+          )}
+          {screen === 'success' && (
+            <SuccessScreen
+              onHome={() => {
+                setDraft(emptyDraft())
+                setFieldStatus(emptyStatus())
+                setWarnings([])
+                setScreen('home')
+                setNav('home')
+              }}
+            />
+          )}
+          {screen === 'reports' && (
+            <ReportsScreen
+              reports={reports}
+              filter={filter}
+              setFilter={setFilter}
+              onOpen={(r) => {
+                setSelected(r)
+                setScreen('detail')
+              }}
+              onBack={() => goNav('home')}
+            />
+          )}
+          {screen === 'detail' && (
+            <ReportDetailScreen report={selected} onBack={() => setScreen('reports')} />
+          )}
+          {screen === 'profile' && <ProfileScreen />}
+        </main>
+
+        {showNav && <MobileBottomNav active={nav} onChange={goNav} />}
       </div>
     </div>
   )
