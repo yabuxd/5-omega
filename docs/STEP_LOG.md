@@ -68,3 +68,7 @@
 - **Action:** Branch `feat/phase-4-ui`. Built React+Vite+Tailwind mobile shell matching `docs/assets/FieldVoice_UI_Showcase.jpg`: splash, home, record (pulse/waveform), review with badges, reports filters, detail, success confetti, profile, bottom nav. ASR-down path uses paste-transcript fallback.
 - **Verify:** `npm run build` succeeds.
 - **Next:** Phase 5 README, WAXAL eval script, demo notes.
+
+## Step 15: Phase 5 docs + WAXAL eval harness (2026-11-28)
+- **Action:** Branch `feat/phase-5-docs`. Added root `README.md`, `docs/DEMO.md`, and `eval/eval_asr.py` (streaming WAXAL → remote ASR → jiwer). Documented extraction metrics; ASR WER/CER left blank until live Colab run.
+- **Blocker:** `origin/main` ruleset still requires 3 approving reviews — portion PRs #1–#6 open; merge/delete loop waits on rule change or reviews.
