@@ -11,3 +11,19 @@
 ## Step 3: Architecture & Hackathon Execution Plan
 - **Action:** Created `docs/PLAN.md` covering problem challenge (A), solution critique & minimum UX (B), AI pipeline & model verification checklist (C), minimal system architecture (D), 4-person team execution plan (E), and judging/demo strategy (F).
 - **Next:** Confirm organizer-provided ASR model details and team hardware/environment before writing any application code.
+
+## Step 4: Open-Source Multilingual ASR & API Provider Research
+- **Action:** Evaluated open-source ASR models and inference options supporting both **Amharic** (`amh_Ethi`) and **Afaan Oromo** (`orm_Latn`), excluding proprietary/private-backed APIs (e.g., Addis AI).
+- **Findings:**
+  1. **Meta Omnilingual ASR (`facebook/omniASR-CTC-300M` / `omniASR-CTC-1B`)** — **MIT License** (commercial-friendly, Apache 2.0 compatible), supports 1,600+ languages including Amharic and Afaan Oromo, fast non-autoregressive CTC decoding.
+  2. **`badrex/Ethio-ASR-multilingual-1B`** — Built on `w2v-bert-2.0` specifically for Ethiopian languages (Amharic, Afaan Oromo, Tigrinya, Sidama, Wolaytta), **CC-BY-NC 4.0** (non-commercial only).
+  3. **`SaarAI/Amharic-ASR-v3`** — **CC-BY-4.0**, strong Amharic telephony/noise resilience, but Amharic-only (pair with `badrex/Ethio-ASR-oromo` if separate models are needed).
+  4. **API / Hosting:** Serverless third-party APIs risk cold starts, missing custom models, or violating the rule against sending raw audio to third-party services. Best open-source API pattern: **self-hosted FastAPI** (local/Colab/Kaggle/HF Space) wrapping the open-weight model directly.
+
+## Step 5: Official Hackathon Resource Guide Alignment
+- **Action:** Reviewed the official *Open Source for Africa Hackathon / Resource Guide* (Hawassa University Institute of Technology).
+- **Key Decisions:**
+  - **Speech Dataset:** Selected **WAXAL** (`amh_asr_v2` & `orm_asr_v2`, CC BY-SA 4.0) as the official first-choice dataset over *Sagalee* (Oromo-only, CC BY-NC 4.0) and *Ethiopian Speech Flat* (license mismatch).
+  - **Out-of-Scope Enforcement:** Confirmed **Leyu finished products and Leyu pretrained models are out of scope** and excluded.
+  - **ASR Model:** Selected **Meta `facebook/omniASR-CTC-300M`** (MIT License, open-source, self-hosted, supports both Amharic and Afaan Oromo).
+  - **Submission Checklist:** Added **Tibeb Events** deliverables (repo, pitch deck, live demo link if deployed, backup recording, test evidence, source links/versions/licenses) to `docs/PLAN.md`.

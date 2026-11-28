@@ -66,12 +66,10 @@ One clean, single-page workflow (plus a compact History tab/drawer):
 ## C. Verify the AI Architecture (Highest-Risk Dependency)
 
 ### 1. Immediate Blocking Question: What is the Organizer-Provided ASR Model?
-Before building any UI, we **must** inspect and test the exact model provided by the organizers:
-- Exact Hugging Face / local model ID and architecture (e.g., Whisper fine-tune, Wav2Vec2/MMS, Omnilingual ASR, etc.).
-- **License** (Apache 2.0 / MIT / CC-BY / non-commercial?).
-- **Amharic support** and expected script output (Ethiopic Fidel vs. Latin transliteration).
-- **Audio requirements:** Sample rate (typically 16 kHz mono WAV/PCM), max duration, chunking needs.
-- **Hardware requirements:** CPU vs. GPU VRAM, inference latency per 15-30s clip.
+- **Primary approach:** Use **Meta Omnilingual ASR (`facebook/omniASR-CTC-300M`)** (MIT License, open-source, self-hosted, supports both Amharic `amh_Ethi` and Afaan Oromo `orm_Latn`).
+- **Strictly excluded:** Proprietary/private APIs (e.g., Addis AI) and Leyu finished products / Leyu pretrained models (explicitly out of scope per the Hackathon Resource Guide).
+- **Evaluation Dataset (from Official Guide):** **WAXAL** (`amh_asr_v2` for Amharic, `orm_asr_v2` for Afaan Oromo; Digital Umuganda AfriVoice, **CC BY-SA 4.0**). Reserve unseen clips for WER/CER evaluation.
+- **Hardware & Audio:** Check local GPU/CPU speed; normalize all incoming audio to **16 kHz mono WAV** via `ffmpeg`.
 
 ### 2. Separate ASR and Extraction Pipelines
 - **Stage 1 — ASR (`asr.py`):**
@@ -138,6 +136,6 @@ Keep the codebase tiny: **~4 backend files, ~3 frontend components**.
    - *Minute 1-3:* Live recording/upload of synthetic Amharic household visit -> real ASR transcript -> auto-populated form with missing/uncertain flags -> manual correction -> save -> view in History.
    - *Minute 3-4:* Architecture & evaluation (real WER/CER with normalization details, 20-example extraction accuracy, fluent speaker review of >=5 outputs).
    - *Minute 4-5:* Limitations, Responsible AI (Apache 2.0, no PII/cloud leakage, Leyu credit), realistic roadmap.
-3. **Use of Leyu & Partner Resources (20%):** Document exact model/dataset IDs, licenses, and dialect/eval usage.
+3. **Use of Permitted Hackathon Resources (20%):** Use **WAXAL** (`amh_asr_v2` / `orm_asr_v2`, CC BY-SA 4.0) for unseen ASR evaluation, document exact dataset/model versions and licenses, and exclude out-of-scope Leyu pretrained models.
 4. **Responsible Work (20%):** No fabricated stats, synthetic data only, human-in-the-loop confirmation, explicit disclosure of noise/dialect/number-extraction limitations.
-5. **Communication (10%):** Clean `README.md` with Problem, Architecture, Setup, Evaluation Results, Limitations, License & Credits.
+5. **Communication & Tibeb Events Submission (10%):** Clean `README.md` with Problem, Architecture, Setup, Evaluation Results, Limitations, Source Links/Versions/Licenses/Attribution; plus pitch deck, live demo link (if deployed), and backup recording.
