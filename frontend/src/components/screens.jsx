@@ -4,12 +4,17 @@ import {
   ChevronLeft,
   ChevronRight,
   Droplets,
+  Download,
   FileText,
   Home as HomeIcon,
+  MessageSquare,
   Mic,
   Pause,
   Play,
+  Search,
+  Send,
   Upload,
+  X,
   Users,
   Baby,
   ClipboardList,
@@ -222,19 +227,28 @@ export function RecordScreen({ onBack, onStopBlob, busy, error }) {
         onStopBlob(blob)
       }
       mediaRef.current = rec
-      rec.start()
+      // timeslice so chunks flush on stop (avoids empty blobs in Chromium)
+      rec.start(250)
       setRecording(true)
       setElapsed(0)
       timerRef.current = setInterval(() => setElapsed((x) => x + 1), 1000)
-    } catch {
-      setLocalError('Microphone permission denied. You can still upload audio or type a transcript.')
+    } catch (err) {
+      const msg = err?.message || 'Microphone permission denied'
+      setLocalError(`${msg}. Allow mic access, or use Upload / Paste Transcript.`)
     }
   }
 
   function stop() {
     if (timerRef.current) clearInterval(timerRef.current)
     setRecording(false)
-    mediaRef.current?.stop()
+    const rec = mediaRef.current
+    if (!rec) return
+    try {
+      if (rec.state !== 'inactive') rec.requestData?.()
+      rec.stop()
+    } catch {
+      // ignore double-stop
+    }
   }
 
   const err = error || localError
@@ -522,48 +536,119 @@ export function ReviewScreen({
   )
 }
 
-export function ReportsScreen({ reports, filter, setFilter, onOpen, onBack }) {
+export function ReportsScreen({ reports, filter, setFilter, onOpen, onBack, onOpenChat }) {
+  const [query, setQuery] = useState('')
+
   const filtered = useMemo(() => {
-    if (filter === 'all') return reports
     const now = Date.now()
     const week = 7 * 24 * 3600 * 1000
     const month = 30 * 24 * 3600 * 1000
+    const q = query.trim().toLowerCase()
     return reports.filter((r) => {
-      const t = new Date(r.created_at).getTime()
-      if (Number.isNaN(t)) return false
-      if (filter === 'week') return now - t <= week
-      if (filter === 'month') return now - t <= month
-      return true
+      if (filter !== 'all') {
+        const t = new Date(r.created_at).getTime()
+        if (Number.isNaN(t)) return false
+        if (filter === 'week' && now - t > week) return false
+        if (filter === 'month' && now - t > month) return false
+      }
+      if (!q) return true
+      return [
+        r.household_ref,
+        r.water_sanitation_notes,
+        r.additional_observations,
+        r.edited_transcript,
+      ].some((v) => String(v || '').toLowerCase().includes(q))
     })
-  }, [reports, filter])
+  }, [reports, filter, query])
+
+  function exportCsv() {
+    const cols = [
+      'household_ref',
+      'visit_date',
+      'household_members_count',
+      'children_count',
+      'water_sanitation_notes',
+      'additional_observations',
+      'edited_transcript',
+      'created_at',
+    ]
+    const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const rows = [
+      cols.join(','),
+      ...filtered.map((r) => cols.map((c) => esc(r[c])).join(',')),
+    ].join('\n')
+    const blob = new Blob(['\uFEFF' + rows], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `fieldvoice-reports-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-10">
-      <div className="mb-4 flex items-center gap-2 md:mb-6">
-        <button type="button" onClick={onBack} className="text-[var(--fv-muted)] md:hidden">
-          <ChevronLeft size={20} />
-        </button>
-        <h2 className="text-xl font-semibold md:text-3xl">My Reports</h2>
-      </div>
-      <div className="mb-4 flex flex-wrap gap-2">
-        {[
-          ['all', 'All'],
-          ['week', 'This Week'],
-          ['month', 'This Month'],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            onClick={() => setFilter(id)}
-            className={`rounded-full px-3 py-1.5 text-xs font-semibold md:px-4 md:text-sm ${
-              filter === id
-                ? 'bg-[var(--fv-red)] text-white'
-                : 'bg-[var(--fv-card)] text-[var(--fv-muted)] ring-1 ring-[var(--fv-line)]'
-            }`}
-          >
-            {label}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 md:mb-6">
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={onBack} className="text-[var(--fv-muted)] md:hidden">
+            <ChevronLeft size={20} />
           </button>
-        ))}
+          <h2 className="text-xl font-semibold md:text-3xl">My Reports</h2>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onOpenChat?.(null)}
+            className="flex items-center gap-1.5 rounded-xl bg-[var(--fv-red)] px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 md:text-sm"
+          >
+            <MessageSquare size={15} />
+            Report Chatbot
+          </button>
+          <button
+            type="button"
+            disabled={!filtered.length}
+            onClick={exportCsv}
+            className="flex items-center gap-1.5 rounded-xl bg-[var(--fv-card)] px-3 py-1.5 text-xs font-semibold text-white ring-1 ring-[var(--fv-line)] transition hover:bg-[var(--fv-card-2)] disabled:opacity-40 md:text-sm"
+          >
+            <Download size={15} />
+            Export CSV
+          </button>
+        </div>
+      </div>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {[
+            ['all', 'All'],
+            ['week', 'This Week'],
+            ['month', 'This Month'],
+          ].map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setFilter(id)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold md:px-4 md:text-sm ${
+                filter === id
+                  ? 'bg-[var(--fv-red)] text-white'
+                  : 'bg-[var(--fv-card)] text-[var(--fv-muted)] ring-1 ring-[var(--fv-line)]'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[var(--fv-muted)]"
+          />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search household or notes…"
+            className="w-full rounded-xl border border-[var(--fv-line)] bg-[var(--fv-card)] py-1.5 pl-8 pr-3 text-xs text-white placeholder:text-[var(--fv-muted)] focus:border-[var(--fv-red)] focus:outline-none md:text-sm"
+          />
+        </div>
       </div>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {filtered.map((r) => (
@@ -593,13 +678,23 @@ export function ReportsScreen({ reports, filter, setFilter, onOpen, onBack }) {
   )
 }
 
-export function ReportDetailScreen({ report, onBack }) {
+export function ReportDetailScreen({ report, onBack, onOpenChat }) {
   if (!report) return null
   return (
     <div className="mx-auto w-full max-w-4xl flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-10">
-      <button type="button" onClick={onBack} className="mb-4 flex items-center gap-1 text-sm text-[var(--fv-muted)]">
-        <ChevronLeft size={18} /> Back
-      </button>
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <button type="button" onClick={onBack} className="flex items-center gap-1 text-sm text-[var(--fv-muted)]">
+          <ChevronLeft size={18} /> Back
+        </button>
+        <button
+          type="button"
+          onClick={() => onOpenChat?.(report)}
+          className="flex items-center gap-1.5 rounded-xl bg-[var(--fv-red)] px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 md:text-sm"
+        >
+          <MessageSquare size={15} />
+          Ask About This Report
+        </button>
+      </div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold md:text-3xl">{report.household_ref || 'Report'}</h2>
@@ -625,6 +720,120 @@ export function ReportDetailScreen({ report, onBack }) {
             {report.edited_transcript || report.raw_transcript || '—'}
           </p>
         </section>
+      </div>
+    </div>
+  )
+}
+
+export function ReportChatDrawer({ open, report, onClose, onAsk }) {
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [messages, setMessages] = useState([])
+
+  useEffect(() => {
+    if (!open) return
+    const scopeLabel = report
+      ? `ይህን ሪፖርት (${report.household_ref || 'ቁጥር የለውም'})`
+      : 'ሁሉንም የተቀመጡ ሪፖርቶች'
+    setMessages([
+      {
+        role: 'bot',
+        text: `ሰላም! ስለ ${scopeLabel} በአማርኛ ማንኛውንም ጥያቄ ይጠይቁኝ። መልሶቼ በSupabase ውስጥ ከተቀመጡ ትክክለኛ መረጃዎች ብቻ የተወሰዱ ናቸው።`,
+      },
+    ])
+  }, [open, report])
+
+  if (!open) return null
+
+  const quickPrompts = report
+    ? ['ሙሉ ዝርዝር አሳይ', 'የጎደለ መረጃ አለ?', 'ውሃ እና ንጽህና']
+    : ['ሁሉንም ሪፖርቶች አጠቃልል', 'ሁሉንም ሙሉ ዝርዝር አሳይ', 'የጎደሉ መረጃዎች', 'ውሃ እና ንጽህና']
+
+  async function send(text) {
+    const q = (text ?? input).trim()
+    if (!q || busy) return
+    setInput('')
+    setMessages((m) => [...m, { role: 'user', text: q }])
+    setBusy(true)
+    try {
+      const res = await onAsk(q, report?.id || null)
+      setMessages((m) => [...m, { role: 'bot', text: res.answer || 'መልስ አልተገኘም።' }])
+    } catch (err) {
+      setMessages((m) => [...m, { role: 'bot', text: `ስህተት: ${err.message || 'ሪፖርቶችን መፈለግ አልተቻለም።'}` }])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/60 backdrop-blur-xs">
+      <div className="flex h-full w-full max-w-md flex-col border-l border-[var(--fv-line)] bg-[var(--fv-bg)]">
+        <div className="flex items-center justify-between border-b border-[var(--fv-line)] px-4 py-3">
+          <div className="flex items-center gap-2">
+            <MessageSquare size={18} className="text-[var(--fv-red)]" />
+            <div>
+              <p className="amharic text-sm font-semibold text-white">የሪፖርት ረዳት (Chatbot)</p>
+              <p className="amharic text-[11px] text-[var(--fv-muted)]">
+                {report ? `ሪፖርት: ${report.household_ref || 'ቁጥር የለውም'}` : 'ሁሉም የSupabase ሪፖርቶች'}
+              </p>
+            </div>
+          </div>
+          <button type="button" onClick={onClose} className="rounded-lg p-1 text-[var(--fv-muted)] hover:text-white">
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-1.5 border-b border-[var(--fv-line)] px-4 py-2">
+          {quickPrompts.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => send(p)}
+              className="amharic rounded-full bg-[var(--fv-card)] px-2.5 py-1 text-[11px] text-[var(--fv-muted)] ring-1 ring-[var(--fv-line)] hover:text-white"
+            >
+              {p}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          {messages.map((m, i) => (
+            <div
+              key={i}
+              className={`amharic max-w-[90%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-xs leading-relaxed md:text-sm ${
+                m.role === 'user'
+                  ? 'ml-auto bg-[var(--fv-red)] text-white'
+                  : 'bg-[var(--fv-card)] text-white ring-1 ring-[var(--fv-line)]'
+              }`}
+            >
+              {m.text}
+            </div>
+          ))}
+          {busy && <p className="amharic text-xs text-[var(--fv-muted)]">ሪፖርቶችን በመፈለግ ላይ…</p>}
+        </div>
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            send()
+          }}
+          className="flex items-center gap-2 border-t border-[var(--fv-line)] p-3"
+        >
+          <input
+            type="text"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="ስለ ሪፖርቶቹ በአማርኛ ይጠይቁ…"
+            className="amharic flex-1 rounded-xl border border-[var(--fv-line)] bg-[var(--fv-card)] px-3 py-2 text-xs text-white placeholder:text-[var(--fv-muted)] focus:border-[var(--fv-red)] focus:outline-none md:text-sm"
+          />
+          <button
+            type="submit"
+            disabled={busy || !input.trim()}
+            className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--fv-red)] text-white disabled:opacity-40"
+          >
+            <Send size={15} />
+          </button>
+        </form>
       </div>
     </div>
   )

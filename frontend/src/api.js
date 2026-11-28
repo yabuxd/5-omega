@@ -63,3 +63,13 @@ export async function getReport(id) {
   if (!res.ok) throw new Error(await parseError(res))
   return res.json()
 }
+
+export async function chatReports(message, reportId = null) {
+  const res = await fetch(`${API_BASE}/api/chat`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, report_id: reportId }),
+  })
+  if (!res.ok) throw new Error(await parseError(res))
+  return res.json()
+}

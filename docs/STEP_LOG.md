@@ -72,3 +72,11 @@
 ## Step 15: Phase 5 docs + WAXAL eval harness (2026-11-28)
 - **Action:** Branch `feat/phase-5-docs`. Added root `README.md`, `docs/DEMO.md`, and `eval/eval_asr.py` (streaming WAXAL → remote ASR → jiwer). Documented extraction metrics; ASR WER/CER left blank until live Colab run.
 - **Blocker:** `origin/main` ruleset still requires 3 approving reviews — portion PRs #1–#6 open; merge/delete loop waits on rule change or reviews.
+
+## Step 10: Speak-to-Form Demo Mode, Search & CSV Export
+- **Action:** Updated `frontend/src/App.jsx` so recording or uploading audio while ASR is offline preserves the user's audio playback and automatically loads/extracts rotating synthetic Amharic demo scenarios (`DEMO_SCENARIOS`) directly into `ReviewScreen` with an explicit Demo Mode banner.
+- **Action:** Added **Search reports** and **Export CSV** (UTF-8 BOM for Ethiopic Fidel) to `ReportsScreen` in `frontend/src/components/screens.jsx`.
+
+## Step 11: Report Assistant Chatbot
+- **Action:** Added deterministic, zero-hallucination report Q&A module `backend/chat.py` and `POST /api/chat` endpoint in `backend/main.py` querying Supabase `reports`.
+- **Action:** Added `chatReports()` in `frontend/src/api.js` and `ReportChatDrawer` in `frontend/src/components/screens.jsx` (accessible from both `ReportsScreen` and `ReportDetailScreen`) with quick-prompt chips for summary, full enclosed fields, missing fields, and sanitation notes.
