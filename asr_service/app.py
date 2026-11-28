@@ -1,7 +1,7 @@
 """
 Self-hosted Amharic ASR FastAPI for FieldVoice.
 
-Model: SaarAI/Amharic-ASR-v3 (CC-BY-4.0) — African Amharic CTC + KenLM.
+Model: SaarAI/Amharic-ASR-v3 (CC-BY-4.0) — Amharic CTC (+ KenLM when available).
 Run on Google Colab (GPU) or any CUDA host — not on the lean laptop backend.
 
   pip install -r requirements.txt
@@ -16,7 +16,7 @@ from __future__ import annotations
 import tempfile
 import time
 from pathlib import Path
-from typing import Optional
+from typing import Any, Optional
 
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
@@ -24,7 +24,7 @@ from fastapi.middleware.cors import CORSMiddleware
 MODEL_ID = "SaarAI/Amharic-ASR-v3"
 DEFAULT_LANG = "amh"
 
-app = FastAPI(title="FieldVoice ASR", version="0.2.0")
+app = FastAPI(title="FieldVoice ASR", version="0.2.1")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -33,22 +33,43 @@ app.add_middleware(
 )
 
 _pipeline = None
+_decode_mode = "unknown"
 
 
 def get_pipeline():
-    global _pipeline
-    if _pipeline is None:
-        import torch
-        from transformers import pipeline
+    """Prefer LM decoding; fall back to greedy CTC if kenlm/pyctcdecode missing."""
+    global _pipeline, _decode_mode
+    if _pipeline is not None:
+        return _pipeline
 
-        device = 0 if torch.cuda.is_available() else -1
-        # pipeline loads Wav2Vec2ProcessorWithLM when KenLM assets are present
+    import torch
+    from transformers import pipeline
+
+    device = 0 if torch.cuda.is_available() else -1
+
+    try:
         _pipeline = pipeline(
             "automatic-speech-recognition",
             model=MODEL_ID,
             device=device,
         )
-    return _pipeline
+        _decode_mode = "lm_or_default"
+        return _pipeline
+    except Exception as first_err:  # noqa: BLE001
+        # Explicit no-LM path if processor-with-LM fails to import kenlm
+        from transformers import AutoModelForCTC, AutoProcessor
+
+        processor = AutoProcessor.from_pretrained(MODEL_ID)
+        model = AutoModelForCTC.from_pretrained(MODEL_ID)
+        _pipeline = pipeline(
+            "automatic-speech-recognition",
+            model=model,
+            tokenizer=getattr(processor, "tokenizer", processor),
+            feature_extractor=getattr(processor, "feature_extractor", processor),
+            device=device,
+        )
+        _decode_mode = f"greedy_fallback:{type(first_err).__name__}"
+        return _pipeline
 
 
 @app.on_event("startup")
@@ -57,7 +78,7 @@ def load_model() -> None:
 
 
 @app.get("/health")
-def health() -> dict:
+def health() -> dict[str, Any]:
     cuda = False
     try:
         import torch
@@ -69,6 +90,7 @@ def health() -> dict:
         "status": "ok",
         "model_card": MODEL_ID,
         "model_loaded": _pipeline is not None,
+        "decode_mode": _decode_mode,
         "cuda": cuda,
     }
 
@@ -97,12 +119,15 @@ async def transcribe(
         language = (lang or DEFAULT_LANG).strip() or DEFAULT_LANG
         t0 = time.perf_counter()
 
-        # chunk_length_s helps longer field clips; laptop still prefers <40s
-        result = pipe(
-            str(tmp_path),
-            chunk_length_s=20,
-            stride_length_s=(4, 2),
-        )
+        try:
+            result = pipe(
+                str(tmp_path),
+                chunk_length_s=20,
+                stride_length_s=(4, 2),
+            )
+        except TypeError:
+            result = pipe(str(tmp_path))
+
         latency = time.perf_counter() - t0
 
         if isinstance(result, dict):
@@ -117,6 +142,7 @@ async def transcribe(
             "language": language,
             "latency_sec": round(latency, 3),
             "model_card": MODEL_ID,
+            "decode_mode": _decode_mode,
         }
     except HTTPException:
         raise

@@ -11,15 +11,25 @@ Keeps the laptop free of torch/weights (~0.6B params + ~613 MB LM).
 
 ## 2. Install & serve
 
+`kenlm` often fails with a plain `pip install`. Install build tools + kenlm **first**, then the rest.
+
 ```python
-# Cell 1 — first run downloads ~1–2 GB of weights + LM
+# Cell 1 — build tools for kenlm
+!apt-get -qq update
+!apt-get -qq install -y build-essential cmake zlib1g-dev libboost-all-dev libeigen3-dev
+
+# Cell 2 — kenlm from source (skip if this still fails; ASR falls back to greedy CTC)
+!pip install -q https://github.com/kpu/kenlm/archive/master.zip
+
+# Cell 3 — remaining deps + model download (~1–2 GB first run)
 !pip install -q -r requirements.txt
 
-# Cell 2 — start API on port 7860 (blocks this cell)
+# Cell 4 — start API on port 7860 (blocks this cell)
 !uvicorn app:app --host 0.0.0.0 --port 7860
 ```
 
-Wait until startup finishes loading `SaarAI/Amharic-ASR-v3` (or until the first `/health` returns `"model_loaded": true`).
+Wait until startup finishes loading `SaarAI/Amharic-ASR-v3` (or until `/health` returns `"model_loaded": true`).  
+If kenlm failed, `/health` may show `decode_mode` starting with `greedy_fallback` — still usable for demos.
 
 ## 3. Public tunnel
 
