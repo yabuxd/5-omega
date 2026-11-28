@@ -12,6 +12,7 @@ from pydantic import BaseModel, field_validator
 
 import asr
 import db
+from chat import answer_report_query
 from extractor import extract
 
 load_dotenv()
@@ -28,6 +29,11 @@ app.add_middleware(
 
 class ExtractRequest(BaseModel):
     transcript: str = ""
+
+
+class ChatRequest(BaseModel):
+    message: str = ""
+    report_id: Optional[str] = None
 
 
 class ReportCreate(BaseModel):
@@ -50,9 +56,15 @@ class ReportCreate(BaseModel):
 
 @app.get("/health")
 async def health() -> dict[str, Any]:
+    endpoint = bool(os.getenv("ASR_ENDPOINT_URL", "").strip())
+    hf = bool(
+        os.getenv("HF_TOKEN", "").strip()
+        or os.getenv("HUGGING_FACE_HUB_TOKEN", "").strip()
+    )
     return {
         "status": "ok",
         "asr_configured": asr.asr_configured(),
+        "asr_provider": "endpoint" if endpoint else ("huggingface" if hf else None),
         "supabase_configured": db.supabase_configured(),
     }
 
@@ -156,3 +168,26 @@ async def get_report(report_id: str) -> dict[str, Any]:
     if row is None:
         raise HTTPException(status_code=404, detail="Report not found")
     return row
+
+
+@app.post("/api/chat")
+async def chat_reports(body: ChatRequest) -> dict[str, Any]:
+    if not db.supabase_configured():
+        raise HTTPException(
+            status_code=503,
+            detail="Supabase is not configured. Set SUPABASE_URL and SUPABASE_KEY.",
+        )
+    try:
+        if body.report_id:
+            row = await db.get_report(body.report_id)
+            if row is None:
+                raise HTTPException(status_code=404, detail="Report not found")
+            reports = [row]
+        else:
+            reports = await db.list_reports(limit=100)
+    except db.DbConfigError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except db.DbError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    return answer_report_query(body.message, reports)

@@ -5,6 +5,7 @@ import {
   ManualTranscriptFallback,
   ProfileScreen,
   RecordScreen,
+  ReportChatDrawer,
   ReportDetailScreen,
   ReportsScreen,
   ReviewScreen,
@@ -12,6 +13,7 @@ import {
   SuccessScreen,
 } from './components/screens'
 import {
+  chatReports,
   extractTranscript,
   getHealth,
   listReports,
@@ -19,8 +21,12 @@ import {
   transcribeAndExtract,
 } from './api'
 
-const DEMO_AMHARIC =
-  'ቤት ቁጥር 1042። የቤተሰብ አባላት አምስት ናቸው። ልጆች ሁለት አሉ። ውሃ ከቧንቧ ይገኛል እና ሽንት ቤት አለ።'
+const DEMO_SCENARIOS = [
+  'ቤት ቁጥር 1042። የቤተሰብ አባላት አምስት ናቸው። ልጆች ሁለት አሉ። ውሃ ከቧንቧ ይገኛል እና ሽንት ቤት አለ።',
+  'የቤት ቁጥር ሃያ አንድ። ቤተሰብ አባላት ስምንት ናቸው። ህጻናት ሦስት አሉ።',
+  'ቤት ቁጥር 901። ውሃ አቅርቦት ተቋርጧል። መጸዳጃ ቤት አልተገኘም።',
+]
+const DEMO_AMHARIC = DEMO_SCENARIOS[0]
 
 const emptyDraft = () => ({
   household_ref: '',
@@ -55,6 +61,9 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [asrReady, setAsrReady] = useState(false)
+  const [demoIdx, setDemoIdx] = useState(0)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [chatReport, setChatReport] = useState(null)
 
   const showNav = ['home', 'reports', 'profile'].includes(screen)
   const isSplash = screen === 'splash'
@@ -108,13 +117,32 @@ export default function App() {
     setScreen('manual')
   }
 
+  async function runDemoVoiceFallback(reason) {
+    const sample = DEMO_SCENARIOS[demoIdx % DEMO_SCENARIOS.length]
+    setDemoIdx((i) => i + 1)
+    setBusy(true)
+    try {
+      const data = await extractTranscript(sample)
+      applyExtraction(data, sample)
+      setError(
+        reason ||
+          'Demo Mode (ASR offline): Your voice clip was kept for playback and a synthetic Amharic demo transcript was extracted into the form.',
+      )
+      setScreen('review')
+    } catch (err) {
+      goManual(err.message || reason)
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function processAudioFile(file) {
     if (audioUrl) URL.revokeObjectURL(audioUrl)
     setAudioUrl(URL.createObjectURL(file))
 
     if (!asrReady) {
-      goManual(
-        'ASR_ENDPOINT_URL is not set. Recording was kept for playback later — paste the Amharic transcript to continue.',
+      await runDemoVoiceFallback(
+        'Demo Mode (ASR offline): Voice clip recorded for playback; synthetic Amharic demo transcript extracted into the form. Edit before saving.',
       )
       return
     }
@@ -126,7 +154,9 @@ export default function App() {
       applyExtraction(data, data.raw_transcript || '')
       setScreen('review')
     } catch (err) {
-      goManual(err.message || 'Transcription failed — paste the transcript to continue.')
+      await runDemoVoiceFallback(
+        `${err.message || 'Live ASR unavailable'} — switched to Demo Mode with synthetic Amharic transcript.`,
+      )
     } finally {
       setBusy(false)
     }
@@ -141,12 +171,6 @@ export default function App() {
 
   function startVoiceFlow() {
     setError('')
-    if (!asrReady) {
-      goManual(
-        'No ASR server configured. Use Paste Transcript for the demo (Colab tunnel optional).',
-      )
-      return
-    }
     setScreen('record')
   }
 
@@ -295,16 +319,34 @@ export default function App() {
                 setScreen('detail')
               }}
               onBack={() => goNav('home')}
+              onOpenChat={(r) => {
+                setChatReport(r || null)
+                setChatOpen(true)
+              }}
             />
           )}
           {screen === 'detail' && (
-            <ReportDetailScreen report={selected} onBack={() => setScreen('reports')} />
+            <ReportDetailScreen
+              report={selected}
+              onBack={() => setScreen('reports')}
+              onOpenChat={(r) => {
+                setChatReport(r || null)
+                setChatOpen(true)
+              }}
+            />
           )}
           {screen === 'profile' && <ProfileScreen />}
         </main>
 
         {showNav && <MobileBottomNav active={nav} onChange={goNav} />}
       </div>
+
+      <ReportChatDrawer
+        open={chatOpen}
+        report={chatReport}
+        onClose={() => setChatOpen(false)}
+        onAsk={chatReports}
+      />
     </div>
   )
 }
