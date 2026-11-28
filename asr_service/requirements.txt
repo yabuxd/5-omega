@@ -1,5 +1,4 @@
 # Install on Colab / GPU host only — do NOT install on the lean laptop backend.
-# kenlm needs Python <= 3.12 (Colab is fine).
 fastapi>=0.115.0,<1.0.0
 uvicorn[standard]>=0.32.0,<1.0.0
 python-multipart>=0.0.9,<1.0.0
@@ -10,4 +9,4 @@ accelerate
 librosa
 soundfile
 pyctcdecode
-kenlm
+# kenlm often fails as a plain pip wheel on Colab — install via colab_setup.md first.
