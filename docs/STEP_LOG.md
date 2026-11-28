@@ -59,3 +59,7 @@
 - **Action:** Branch `feat/phase-2-extractor`. Added `backend/extractor.py` (Amharic/Ethiopic/Arabic number normalization, keyword windows, sanity warnings) plus `eval/synthetic_cases.json` (22 cases) and `eval/eval_extraction.py`.
 - **Result:** Field accuracy 1.0 across asserted fields; invented-field rate 0.0.
 - **Next:** Phase 3 FastAPI + Supabase (`feat/phase-3-api`).
+
+## Step 13: Phase 3 FastAPI + Supabase client (2026-11-28)
+- **Action:** Branch `feat/phase-3-api`. Added `backend/db.py` (httpx PostgREST) and `backend/main.py` endpoints: `/health`, `/api/transcribe-and-extract`, `/api/extract`, `/api/reports` CRUD-lite.
+- **Next:** Phase 4 React UI matching FieldVoice dark/red showcase.
