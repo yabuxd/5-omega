@@ -31,3 +31,7 @@
 ## Step 6: Hardware Reality Check
 - **Observation:** Inspected dev machine Task Manager: **CPU-only (Intel UHD Graphics)**, **16.0 GB RAM with 12.6 GB in use (~3.2 GB available)**, and **Mobile Cellular** network.
 - **Decision:** Avoid loading 1B+ models locally (OOM/CPU bottleneck) and avoid full dataset downloads over cellular (`streaming=True` on WAXAL). Plan for self-hosted remote GPU inference (HF Space / Colab FastAPI) for `omniASR-CTC-300M`/`1B`, or close background apps to benchmark `omniASR-CTC-300M` locally.
+
+## Step 7: Storage Architecture Update (SQLite -> Supabase)
+- **Action:** Updated `docs/PLAN.md` to use **Supabase (Postgres)** via a thin `backend/db.py` wrapper instead of SQLite.
+- **Guardrails:** Keep it minimal (single `reports` table, no Supabase Auth/RLS bloat), store `SUPABASE_URL`/`SUPABASE_KEY` in `.env` (gitignored), and store synthetic text records only (never raw audio or real PII).

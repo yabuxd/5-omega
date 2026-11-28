@@ -97,18 +97,19 @@ One clean, single-page workflow (plus a compact History tab/drawer):
 
 Keep the codebase tiny: **~4 backend files, ~3 frontend components**.
 
-### 1. Backend (FastAPI + SQLite)
-- `backend/main.py`: FastAPI app, CORS, lifespan model loader (load ASR once at startup), routes:
-  - `GET /health` — returns model status & loaded model ID.
+### 1. Backend (FastAPI + Supabase)
+- `backend/main.py`: FastAPI app, CORS, lifespan/client setup, routes:
+  - `GET /health` — returns ASR endpoint/model status & Supabase connectivity.
   - `POST /api/transcribe-and-extract` — accepts `multipart/form-data` audio file, runs `ffmpeg` 16kHz mono conversion -> `asr.transcribe()` -> `extractor.extract()`, returns transcript + extracted fields + field statuses + warnings.
   - `POST /api/extract` — accepts `{ "transcript": str }` so if the user edits the transcript, they can optionally re-run extraction (or just edit fields directly).
-  - `POST /api/reports` — validates & saves human-verified report + original transcript to SQLite.
-  - `GET /api/reports` — lists saved reports (newest first).
+  - `POST /api/reports` — validates & saves human-verified report + original transcript to Supabase.
+  - `GET /api/reports` — lists saved reports from Supabase (newest first).
   - `GET /api/reports/{id}` — returns full report details.
-- `backend/asr.py`: Audio normalization + model inference wrapper.
+- `backend/asr.py`: Audio normalization + open-source ASR inference wrapper.
 - `backend/extractor.py`: Deterministic Amharic field extraction + validation rules (`children_count <= household_members_count`, missing-field flags).
-- `backend/db.py`: Thin `sqlite3` wrapper (no ORM overhead) with one table `reports`:
-  - `id` (TEXT/UUID or INTEGER PK), `household_ref` (TEXT), `visit_date` (TEXT), `household_members_count` (INTEGER NULL), `children_count` (INTEGER NULL), `water_sanitation_notes` (TEXT), `additional_observations` (TEXT), `raw_transcript` (TEXT), `edited_transcript` (TEXT), `created_at` (TEXT ISO-8601).
+- `backend/db.py`: Thin Supabase client wrapper (`supabase` Python SDK or minimal PostgREST `httpx` calls) reading `SUPABASE_URL` and `SUPABASE_KEY` from `.env` (never committed). Single `reports` table in Postgres:
+  - `id` (uuid PK, default `gen_random_uuid()`), `household_ref` (text), `visit_date` (text), `household_members_count` (int4 nullable), `children_count` (int4 nullable), `water_sanitation_notes` (text), `additional_observations` (text), `raw_transcript` (text), `edited_transcript` (text), `created_at` (timestamptz, default `now()`).
+  - **Privacy:** Store synthetic text fields & transcripts only — never raw audio or real patient PII.
 
 ### 2. Frontend (React + Vite + Tailwind + Lucide)
 - **Single-page layout with 2 views (New Report | History):**
@@ -124,7 +125,7 @@ Keep the codebase tiny: **~4 backend files, ~3 frontend components**.
 |---|---|---|---|
 | **1. ASR & Model Lead** | Person A | Verify organizer model ID/license/hardware; build standalone `asr_spike.py`; test 3 Amharic clips; wrap in `backend/asr.py` with 16kHz mono conversion. | Model loads once and transcribes real Amharic `.wav`/`.webm` audio reliably. |
 | **2. Extraction & Eval Lead** | Person B | Build `backend/extractor.py` (Amharic number + keyword parser); create 20+ synthetic Amharic test transcripts; run `jiwer` WER/CER + field accuracy eval. | >=20 synthetic extraction cases tested; real WER/CER & field accuracy numbers documented. |
-| **3. Backend & Storage Lead** | Person C | Build `backend/db.py` (SQLite) and `backend/main.py` (FastAPI endpoints, validation, error handling); wire `asr.py` + `extractor.py`. | `curl` / Swagger end-to-end test passes from audio upload to SQLite save & fetch. |
+| **3. Backend & Storage Lead** | Person C | Set up Supabase `reports` table + `.env.example`; build `backend/db.py` (Supabase) and `backend/main.py` (FastAPI endpoints, validation, error handling); wire `asr.py` + `extractor.py`. | `curl` / Swagger end-to-end test passes from audio upload to Supabase save & fetch. |
 | **4. Frontend & Demo Lead** | Person D | Build minimal React+Vite+Tailwind UI (Recorder/Upload, Editable Transcript, Flagged Form, History); integrate with FastAPI; prepare 5-min demo & README. | Smooth end-to-end browser demo with zero console errors. |
 
 **Critical Path:** Person A's `asr_spike.py` is #1 priority. Do not build UI polish until audio -> Amharic text works end-to-end.
