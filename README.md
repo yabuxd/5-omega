@@ -42,12 +42,16 @@ copy .env.example .env   # then edit
 uvicorn main:app --reload --port 8000
 ```
 
-### 3. Remote ASR (Colab GPU)
+### 3. Remote ASR (Hugging Face Space or Colab GPU)
 
-Follow [`asr_service/colab_setup.md`](asr_service/colab_setup.md). Set:
+Weights always come from the Hub (`SaarAI/Amharic-ASR-v3`). Host the API either as:
+
+- **Hugging Face Docker Space** (stable URL) — [`asr_service/hf_space_setup.md`](asr_service/hf_space_setup.md)
+- **Google Colab + tunnel** (quick demo) — [`asr_service/colab_setup.md`](asr_service/colab_setup.md)
 
 ```env
-ASR_ENDPOINT_URL=https://YOUR-TUNNEL.trycloudflare.com
+ASR_ENDPOINT_URL=https://YOUR_USER-fieldvoice-asr.hf.space
+# or: ASR_ENDPOINT_URL=https://YOUR-TUNNEL.trycloudflare.com
 ```
 
 If ASR is down, the UI still accepts a pasted Amharic transcript.
