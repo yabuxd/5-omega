@@ -35,3 +35,7 @@
 ## Step 7: Storage Architecture Update (SQLite -> Supabase)
 - **Action:** Updated `docs/PLAN.md` to use **Supabase (Postgres)** via a thin `backend/db.py` wrapper instead of SQLite.
 - **Guardrails:** Keep it minimal (single `reports` table, no Supabase Auth/RLS bloat), store `SUPABASE_URL`/`SUPABASE_KEY` in `.env` (gitignored), and store synthetic text records only (never raw audio or real PII).
+
+## Step 8: Local Python 3.12 Installation
+- **Action:** Verified local toolchain (`Node.js v22.19.0` present; `ffmpeg` missing) and installed **Python 3.12.10** via `winget`.
+- **Next:** Awaiting user answers to the 5 implementation-plan questions (ASR runtime, Supabase readiness, team/time split, `ffmpeg` setup, and demo language scope).
