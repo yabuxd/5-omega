@@ -1,12 +1,19 @@
-"""Local-only smoke test: never prints secrets."""
+"""Local-only Supabase connectivity smoke check (never prints secrets)."""
 
 from __future__ import annotations
 
+import asyncio
 import sys
+from pathlib import Path
 
-from dotenv import load_dotenv
+ROOT_DIR = Path(__file__).resolve().parent.parent
+BACKEND_DIR = ROOT_DIR / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
 
-load_dotenv()
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(BACKEND_DIR / ".env")
 
 import db  # noqa: E402
 
@@ -16,7 +23,7 @@ def main() -> int:
         print("FAIL: SUPABASE_URL or SUPABASE_KEY missing in backend/.env")
         return 1
     try:
-        rows = __import__("asyncio").run(db.list_reports(limit=1))
+        rows = asyncio.run(db.list_reports(limit=1))
     except db.DbError as exc:
         msg = str(exc)
         if "Could not find the table" in msg or "PGRST" in msg or "404" in msg:
