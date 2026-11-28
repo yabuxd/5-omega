@@ -1,0 +1,117 @@
+{
+  "source": "google/WaxalNLP",
+  "config": "amh_asr_v2",
+  "split": "test",
+  "n": 12,
+  "huggingface": "https://huggingface.co/datasets/google/WaxalNLP",
+  "clips": [
+    {
+      "id": "waxal_0000",
+      "hf_id": "07C9heWdfYI8Azg2WnAR",
+      "file": "waxal_0000.mp3",
+      "transcript": "ስፔሽኒስት ሃኪም የዜክ ሃኪም ዋና አረሞ ከዶክተር ከብ ባረደርቻ በአንድ የነርበር ሲስተም ላይ ወደሜ የአንቴክ ዝሆነት አካለይ አኩለቱን አርጎ ርሳይት መሠራ 2 በጣም ደገት ማላይ በጣም ትልክ የሆነው ውከት ያለው እየባለመ አይለት ነው",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0001",
+      "hf_id": "3Kc7iZd6ZklQFNZaD4FW",
+      "file": "waxal_0001.mp3",
+      "transcript": "በለተም የጤና ባለ ነዚክ ባለ አይንሲስቲን ግሮቹ ስራ ማካከል ለማህበረ ሰቡ የስራ ወደሞ የጤና ባለማያ በመሆን ጥምክሪን አርባይስንዲሆን አንዳንዲ የጤና ግነሳቤ ስፈትሩ የገስፋ ቴን ቀፈክሶ የጤና ባለሞያ ናቸው፡፡",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0002",
+      "hf_id": "1DelgK63ArilTDiq0uoM",
+      "file": "waxal_0002.mp3",
+      "transcript": "የታማሚ ክፍል እነዚህ ክፍሎች በጣም ታማሚ ሆነው ለመተኛት አልጋቁረኛ ለሆኑ ሰዎች የሚዘጋጁ ያልጋ ክፍል አይነቶች ሲሆኑ በሆስፒታሉ ውስጥ ራሳቸውን የቻለ መኖሪያ ቤት ተዘጋጅቶላቸው እውስጅነት ተሞልተብባቸው የሚገኙ አልጋ ቤቶች ናቸው።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0003",
+      "hf_id": "2XEQdE725B8lDE74cLUB",
+      "file": "waxal_0003.mp3",
+      "transcript": "ይህ የመድኃኒት አይነት ሰውነታችን ወይም እግራችን በሚወልቅበት ጊዜ ሰውነታችን ላይ የሚቀባ የመድኃኒት አይነት ሲሆን እነዚህ ቅባቶች ለሻማ አገልግሎት በስፋት ይውላሉ።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0004",
+      "hf_id": "1BKpCR1zl2iQSsuTIXEi",
+      "file": "waxal_0004.mp3",
+      "transcript": "ጥረስ ሃኪም እነዚህ በጥርስ ሙያ ላይ ስፔሻሊስታቸውን ያደረጉ የባለሙ አይነቶች ሲሆኑ እስከ አጥቃላይ ጥርስ ነቅሎ ተከላ ፣ብሬስ ማሰር ፣ማጠብ እንዲሁም ማፅዳት ላይ ትኩረታቸውን አርገው የሚሰሩ የሃኪም አይነቶች ናቸው እና ጤናን ይጠብቃሉ።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0005",
+      "hf_id": "2M7MlREQ67mkDLcLRYTs",
+      "file": "waxal_0005.mp3",
+      "transcript": "የጠባሳ ህክምና ይህ የህክምና አይነት የሰው ልጅ እሳት በሚቀጥልበት ጊዜ ልናደርገው እርዳታ ነው የሰው ልጅን ለማከም እንዲሁም ደግሞ በውኃ ማቀዝቀዝ እንችላለን።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0006",
+      "hf_id": "2e4iiYDqbDqikN1WEgPo",
+      "file": "waxal_0006.mp3",
+      "transcript": "የግል ንፅህ እና ለአካባቢዎችን ንፅህ እና አንዱ መሰረት ሆን ሁሉም ሰው የግሉ ንጽህ እና መጠበግኝ ውድበታል የህንዳንዱ ሰው ግሉ ንጽህ ና ጠበቀ ማለት የአካባቢው እና የማበበረሰው ሙጤና መጠበቅ ይችላር ማለት ነው",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0007",
+      "hf_id": "0y4naLv0chbgVK7P4Brj",
+      "file": "waxal_0007.mp3",
+      "transcript": "እነዚህ አይነት ብክለቶች በብዛት የሚከሰቱት ከሰፈራች በሚወጡ ተሽከርካሪዎች እና ከሞንታርቦዎች የሚመነጭ እንዲሁም ከትላልቅ ፋብሪካዎች የሚመነጭ የድምፅ ብክለት አይነት ነው። እናም እነዚህ የድምፅ ብክለቶች የተለያዩ ድምፅ በመቀነስ መቀነስ ይቻላል።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0008",
+      "hf_id": "1gGgaXuX774tCFht9fWB",
+      "file": "waxal_0008.mp3",
+      "transcript": "የውሃን ተፋሰሶችን መጠበቅ ለአካባቢ ንፅ እና ዋነኛው ሲሆን፤ እነዚህ የወባ ወረስኞችን እንዲሁ ደግሞ ተፋሰሶችን ከማልማት አንጻር ጉልክ የሆነ ሚና አለው። እነዚህ ወንዞች እና ተሻጋሪ ድንዴዎችን መገንባት ይጠበቅብናል።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0009",
+      "hf_id": "1KZTt8MwybkkKFoiP5Wp",
+      "file": "waxal_0009.mp3",
+      "transcript": "ኮንስትሮል ችግር ይህ በአዋቂዎች ላይ ብዙ በጣም ዘርፈ ብዙ ችግሮች ሊያስከትል የሚችል የበሽታ አይነት ሲሆት በደም ሴሪቻዥ ላይ የኮንስትሮል መጡኖች ሲበዙ የደም ዝውውር እንዲሁም ደግሞ የተለያዩ ነገሮች እሊያስከትል የሚችል የበሽታ አይነት ነው።",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0010",
+      "hf_id": "2LpuN4623UEkUsqstJDt",
+      "file": "waxal_0010.mp3",
+      "transcript": "ይህ  ጉበት ህመም ይህ በሳንቧችን አካባሉ የሚገኙ ጉበት ራሱን የማደስ ችሎታ ቢኖረውም ነገርግን ከፍተኛውነጫነ ከበዛበት እና በሲጋራ በትርፋሽ ሳንቧችን ጋር ከፍተኛውነጫና ሲወዛበት ሊከሰት የሚችን የበሽታ አይነት ነው",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    },
+    {
+      "id": "waxal_0011",
+      "hf_id": "3LF0lGEhJCaVz35DZjSX",
+      "file": "waxal_0011.mp3",
+      "transcript": "ደማለስ በሰውነታቸው ውስጥ በቂ የሆነ የደንዘወ ውር ሳይኖሴ ከር የሚገሰድ የፃናት በሽታ ሲሆን በዚህም በሼታ ብዙ እፃናት ይጎዳሉ እንዲሁም ደግሞ ቁመው መንቀሳከስ እስከ ይቸግራቸው ድረስ ሊጥላችው የሚችል የበሽታ ዓይነት ነው",
+      "dataset": "google/WaxalNLP:amh_asr_v2",
+      "license": "CC BY-SA 4.0",
+      "language": "amh"
+    }
+  ]
+}
