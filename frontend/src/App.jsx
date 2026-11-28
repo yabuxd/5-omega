@@ -13,10 +13,14 @@ import {
 } from './components/screens'
 import {
   extractTranscript,
+  getHealth,
   listReports,
   saveReport,
   transcribeAndExtract,
 } from './api'
+
+const DEMO_AMHARIC =
+  'ቤት ቁጥር 1042። የቤተሰብ አባላት አምስት ናቸው። ልጆች ሁለት አሉ። ውሃ ከቧንቧ ይገኛል እና ሽንት ቤት አለ።'
 
 const emptyDraft = () => ({
   household_ref: '',
@@ -50,6 +54,7 @@ export default function App() {
   const [audioUrl, setAudioUrl] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [asrReady, setAsrReady] = useState(false)
 
   const showNav = ['home', 'reports', 'profile'].includes(screen)
   const isSplash = screen === 'splash'
@@ -62,6 +67,12 @@ export default function App() {
       // Supabase may be unset during UI-only demos
     }
   }, [])
+
+  useEffect(() => {
+    getHealth()
+      .then((h) => setAsrReady(Boolean(h?.asr_configured)))
+      .catch(() => setAsrReady(false))
+  }, [screen])
 
   useEffect(() => {
     if (screen === 'home' || screen === 'reports') refreshReports()
@@ -89,18 +100,33 @@ export default function App() {
     setWarnings(payload.warnings || [])
   }
 
+  function goManual(message) {
+    setError(
+      message ||
+        'Voice ASR is offline. Paste Amharic text (or use the demo sample), then extract.',
+    )
+    setScreen('manual')
+  }
+
   async function processAudioFile(file) {
-    setBusy(true)
-    setError('')
     if (audioUrl) URL.revokeObjectURL(audioUrl)
     setAudioUrl(URL.createObjectURL(file))
+
+    if (!asrReady) {
+      goManual(
+        'ASR_ENDPOINT_URL is not set. Recording was kept for playback later — paste the Amharic transcript to continue.',
+      )
+      return
+    }
+
+    setBusy(true)
+    setError('')
     try {
       const data = await transcribeAndExtract(file)
       applyExtraction(data, data.raw_transcript || '')
       setScreen('review')
     } catch (err) {
-      setError(err.message || 'Transcription failed')
-      setScreen('manual')
+      goManual(err.message || 'Transcription failed — paste the transcript to continue.')
     } finally {
       setBusy(false)
     }
@@ -111,6 +137,17 @@ export default function App() {
       type: blob.type || 'audio/webm',
     })
     await processAudioFile(file)
+  }
+
+  function startVoiceFlow() {
+    setError('')
+    if (!asrReady) {
+      goManual(
+        'No ASR server configured. Use Paste Transcript for the demo (Colab tunnel optional).',
+      )
+      return
+    }
+    setScreen('record')
   }
 
   async function onManualExtract(text) {
@@ -200,10 +237,9 @@ export default function App() {
           {screen === 'home' && (
             <HomeScreen
               recent={reports[0]}
-              onRecord={() => {
-                setError('')
-                setScreen('record')
-              }}
+              asrReady={asrReady}
+              onRecord={startVoiceFlow}
+              onPaste={() => goManual('')}
               onUpload={processAudioFile}
               onOpenReports={() => goNav('reports')}
             />
@@ -221,6 +257,7 @@ export default function App() {
               onBack={() => setScreen('home')}
               onSubmit={onManualExtract}
               error={error}
+              demoText={DEMO_AMHARIC}
             />
           )}
           {screen === 'review' && (

@@ -4,6 +4,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Droplets,
+  FileText,
   Home as HomeIcon,
   Mic,
   Pause,
@@ -76,7 +77,7 @@ export function SplashScreen({ onStart }) {
   )
 }
 
-export function HomeScreen({ recent, onRecord, onUpload, onOpenReports }) {
+export function HomeScreen({ recent, onRecord, onUpload, onOpenReports, onPaste, asrReady }) {
   const fileRef = useRef(null)
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 md:px-8 md:py-10">
@@ -92,6 +93,11 @@ export function HomeScreen({ recent, onRecord, onUpload, onOpenReports }) {
           <p className="mt-1 hidden text-sm text-[var(--fv-muted)] md:block">
             Capture Amharic field notes, extract structured fields, and confirm before saving.
           </p>
+          {!asrReady && (
+            <p className="mt-2 text-xs text-amber-300/90">
+              Voice ASR offline — use <span className="font-semibold">Paste Transcript</span> for the demo.
+            </p>
+          )}
         </div>
       </header>
 
@@ -111,14 +117,14 @@ export function HomeScreen({ recent, onRecord, onUpload, onOpenReports }) {
             </div>
           </button>
 
-          <div className="grid grid-cols-2 gap-3 md:gap-4">
+          <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-3">
             <button
               type="button"
               onClick={onRecord}
               className="flex flex-col items-center gap-2 rounded-2xl bg-[var(--fv-card)] px-3 py-5 ring-1 ring-[var(--fv-line)] transition hover:bg-[var(--fv-card-2)] md:flex-row md:justify-center md:gap-3 md:py-6"
             >
               <Mic className="text-[var(--fv-red)]" size={26} />
-              <span className="text-sm font-medium">Record Voice</span>
+              <span className="text-sm font-medium">{asrReady ? 'Record Voice' : 'Record (ASR off)'}</span>
             </button>
             <button
               type="button"
@@ -127,6 +133,14 @@ export function HomeScreen({ recent, onRecord, onUpload, onOpenReports }) {
             >
               <Upload className="text-[var(--fv-red)]" size={26} />
               <span className="text-sm font-medium">Upload Audio</span>
+            </button>
+            <button
+              type="button"
+              onClick={onPaste}
+              className="col-span-2 flex flex-col items-center gap-2 rounded-2xl bg-[var(--fv-card)] px-3 py-5 ring-1 ring-[var(--fv-line)] transition hover:bg-[var(--fv-card-2)] md:col-span-1 md:flex-row md:justify-center md:gap-3 md:py-6"
+            >
+              <FileText className="text-[var(--fv-red)]" size={26} />
+              <span className="text-sm font-medium">Paste Transcript</span>
             </button>
             <input
               ref={fileRef}
@@ -687,7 +701,7 @@ export function ProfileScreen() {
   )
 }
 
-export function ManualTranscriptFallback({ onSubmit, onBack, error }) {
+export function ManualTranscriptFallback({ onSubmit, onBack, error, demoText = '' }) {
   const [text, setText] = useState('')
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 py-6 sm:px-6 md:py-10">
@@ -696,15 +710,29 @@ export function ManualTranscriptFallback({ onSubmit, onBack, error }) {
       </button>
       <h2 className="mb-2 text-xl font-semibold md:text-2xl">Paste Transcript</h2>
       <p className="mb-4 text-sm text-[var(--fv-muted)]">
-        ASR is unavailable. Paste or type the Amharic visit notes, then extract fields.
+        Paste or type Amharic visit notes, then extract fields. (Voice ASR needs a Colab tunnel in
+        <code className="mx-1 text-[var(--fv-red)]">ASR_ENDPOINT_URL</code>.)
       </p>
+      {error && (
+        <div className="mb-3 rounded-xl bg-amber-500/10 px-3 py-2 text-sm text-amber-300 ring-1 ring-amber-500/30">
+          {error}
+        </div>
+      )}
+      {demoText && (
+        <button
+          type="button"
+          onClick={() => setText(demoText)}
+          className="mb-3 self-start text-xs font-semibold text-[var(--fv-red)]"
+        >
+          Insert demo Amharic sample
+        </button>
+      )}
       <textarea
         className="amharic mb-4 min-h-48 w-full flex-1 rounded-2xl border border-[var(--fv-line)] bg-[var(--fv-card)] p-4 text-sm outline-none focus:border-[var(--fv-red)] md:min-h-72"
         placeholder="የቤተሰብ አባላት…"
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
-      {error && <p className="mb-3 text-sm text-amber-300">{error}</p>}
       <button
         type="button"
         disabled={!text.trim()}
