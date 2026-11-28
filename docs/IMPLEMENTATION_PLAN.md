@@ -82,7 +82,7 @@ FieldVoice/
    - Expose one endpoint: `POST /transcribe` accepting `file` (16 kHz mono WAV) + `lang` (`amh_Ethi` default, `orm_Latn` supported) -> returns `{ "transcript": str, "language": str, "latency_sec": float }`.
    - **Why remote GPU:** Keeps local laptop RAM free (<3.2 GB available) and achieves <2s inference vs. minutes on CPU.
 2. **WAXAL Evaluation (`eval/eval_asr.py`):**
-   - Stream (`streaming=True`) **20–30 unseen clips** from Hugging Face `google/waxal` (`amh_asr_v2` and `orm_asr_v2`, CC BY-SA 4.0) to avoid downloading gigabytes over cellular.
+   - Stream (`streaming=True`) **20–30 unseen clips** from Hugging Face `google/WaxalNLP` (`amh_asr_v2` and `orm_asr_v2`, CC BY-SA 4.0) to avoid downloading gigabytes over cellular.
    - Normalize reference & hypothesis text (strip punctuation, normalize Ethiopic whitespace/characters, document exact normalization in `README.md`).
    - Compute **WER** and **CER** using `jiwer`.
    - Have a fluent Amharic speaker manually review **at least 5 outputs** and record qualitative error notes (numbers, dialects, background noise).
