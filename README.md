@@ -42,19 +42,17 @@ copy .env.example .env   # then edit
 uvicorn main:app --reload --port 8000
 ```
 
-### 3. Remote ASR (Hugging Face Space or Colab GPU)
+### 3. Remote ASR (Colab GPU) + Hub datasets
 
-Weights always come from the Hub (`SaarAI/Amharic-ASR-v3`). Host the API either as:
-
-- **Hugging Face Docker Space** (stable URL) — [`asr_service/hf_space_setup.md`](asr_service/hf_space_setup.md)
-- **Google Colab + tunnel** (quick demo) — [`asr_service/colab_setup.md`](asr_service/colab_setup.md)
+- **Model weights:** `SaarAI/Amharic-ASR-v3` from the Hub — run via [`asr_service/colab_setup.md`](asr_service/colab_setup.md)
+- **Speech data:** `google/waxal` (`amh_asr_v2`) — [`eval/DATASETS.md`](eval/DATASETS.md) (no Docker)
 
 ```env
-ASR_ENDPOINT_URL=https://YOUR_USER-fieldvoice-asr.hf.space
-# or: ASR_ENDPOINT_URL=https://YOUR-TUNNEL.trycloudflare.com
+ASR_ENDPOINT_URL=https://YOUR-TUNNEL.trycloudflare.com
+HF_TOKEN=hf_xxx   # optional; Hub download / gated datasets
 ```
 
-If ASR is down, the UI still accepts a pasted Amharic transcript.
+If ASR is down, paste a transcript from `eval/samples/manifest.json`.
 
 ### 4. Frontend
 
@@ -93,6 +91,20 @@ python eval/eval_extraction.py
 | Field accuracy (asserted fields) | **1.0** |
 | Invented-field rate | **0.0** |
 
+### Datasets (Hugging Face Hub — no Docker)
+
+| Dataset | Hub | Role |
+| --- | --- | --- |
+| **WAXAL Amharic** | [`google/WaxalNLP`](https://huggingface.co/datasets/google/WaxalNLP) (`amh_asr_v2`) | Speech + ASR eval (CC BY-SA 4.0) |
+| Synthetic visits | `eval/synthetic_cases.json` | Extractor tests (text) |
+
+```powershell
+# needs HF_TOKEN in backend/.env
+.\.venv\Scripts\python.exe eval\fetch_amharic_dataset.py --n 12
+```
+
+Details: [`eval/DATASETS.md`](eval/DATASETS.md).
+
 ### ASR (WAXAL, streaming)
 
 ```bash
@@ -101,8 +113,8 @@ set ASR_ENDPOINT_URL=https://YOUR-TUNNEL
 python eval/eval_asr.py
 ```
 
-Uses `google/waxal` config `amh_asr_v2` (CC BY-SA 4.0) with `streaming=True`.  
-**WER/CER:** run the script against a live endpoint and paste real numbers here — do not invent them.
+Uses `google/WaxalNLP` / `amh_asr_v2` (CC BY-SA 4.0) with `streaming=True`.  
+**WER/CER:** run against a live endpoint and paste real numbers — do not invent them.
 
 Normalization (documented in `eval/eval_asr.py`): lowercase; strip non-Ethiopic/Latin punctuation; collapse whitespace.
 

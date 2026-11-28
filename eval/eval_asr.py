@@ -80,9 +80,9 @@ def main() -> int:
 
     n = int(os.getenv("WAXAL_N", "25"))
     config = os.getenv("WAXAL_CONFIG", "amh_asr_v2")
-    print(f"Streaming up to {n} clips from google/waxal ({config})…")
+    print(f"Streaming up to {n} clips from google/WaxalNLP ({config})…")
 
-    ds = load_dataset("google/waxal", config, split="test", streaming=True)
+    ds = load_dataset("google/WaxalNLP", config, split="test", streaming=True)
     refs: list[str] = []
     hyps: list[str] = []
 
@@ -108,7 +108,7 @@ def main() -> int:
         return 1
 
     scores = {
-        "dataset": f"google/waxal:{config}",
+        "dataset": f"google/WaxalNLP:{config}",
         "n": len(refs),
         "wer": round(wer(refs, hyps), 4),
         "cer": round(cer(refs, hyps), 4),
