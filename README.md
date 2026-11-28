@@ -9,17 +9,17 @@ Amharic voice → structured household visit reports for Ethiopian Health Extens
 ## Architecture
 
 ```text
-Browser (React)  →  Local FastAPI  →  Remote Omnilingual ASR (Colab GPU)
-                         │                    facebook/omniASR-CTC-300M (MIT)
+Browser (React)  →  Local FastAPI  →  Remote SaarAI Amharic ASR (Colab GPU)
+                         │                    SaarAI/Amharic-ASR-v3 (CC-BY-4.0)
                          ├─ deterministic Amharic extractor
                          └─ Supabase Postgres (verified text only)
 ```
 
 | Piece | Role |
 | --- | --- |
-| `frontend/` | Dark/red mobile UI (splash, record, review, history, profile) |
+| `frontend/` | Responsive dark/red UI (splash, record, review, history, profile) |
 | `backend/` | Lean FastAPI: normalize audio, call ASR, extract, persist |
-| `asr_service/` | Self-hosted `omniASR_CTC_300M` FastAPI for Colab/GPU |
+| `asr_service/` | Self-hosted `SaarAI/Amharic-ASR-v3` FastAPI for Colab/GPU |
 | `eval/` | Synthetic extraction suite + streaming WAXAL ASR eval |
 
 ## Setup
@@ -113,21 +113,21 @@ See [`docs/DEMO.md`](docs/DEMO.md) for the 5-minute pitch checklist. Start Colab
 - Human must **Confirm & Save** — never auto-save unverified AI output.
 - Store **synthetic text** only (transcripts + fields). Never commit audio, weights, or real patient PII.
 - No proprietary ASR APIs (Addis AI etc.). Leyu finished products / Leyu pretrained models are **out of scope**.
-- Self-host open weights; laptop never loads the 300M model locally (hardware: CPU-only, ~3 GB free RAM).
+- Self-host open weights; laptop never loads the ~0.6B ASR model locally (hardware: CPU-only, ~3 GB free RAM).
 
 ## Licenses & attribution
 
 | Asset | License / note |
 | --- | --- |
 | This repository | [Apache 2.0](LICENSE) |
-| `facebook/omniASR-CTC-300M` / `omniASR_CTC_300M` | MIT (Meta Omnilingual ASR) |
+| `SaarAI/Amharic-ASR-v3` | CC-BY-4.0 (Amharic CTC + KenLM) |
 | WAXAL (`amh_asr_v2` / `orm_asr_v2`) | CC BY-SA 4.0 |
 | Hackathon / community | Credit Leyu & Open Source for Africa / Tibeb Events organizers |
 
 ## Limitations
 
 - Background noise, dialect variation, and Amharic number-word / code-switching errors.
-- CTC clips should stay under ~40 seconds.
+- Prefer clips under ~40 seconds for demos (service chunks longer audio).
 - Speaking sensitive household details aloud may be socially awkward.
 - Connectivity: Colab tunnels can drop; manual transcript path is the safety net.
 

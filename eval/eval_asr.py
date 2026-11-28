@@ -113,7 +113,7 @@ def main() -> int:
         "wer": round(wer(refs, hyps), 4),
         "cer": round(cer(refs, hyps), 4),
         "normalization": "lower; strip non-Ethiopic/Latin punctuation; collapse whitespace",
-        "model": "omniASR_CTC_300M via ASR_ENDPOINT_URL",
+        "model": "SaarAI/Amharic-ASR-v3 via ASR_ENDPOINT_URL",
     }
     out = Path(__file__).resolve().parent / "results"
     out.mkdir(exist_ok=True)

@@ -1,15 +1,14 @@
 """
-Self-hosted Omnilingual ASR FastAPI service for FieldVoice.
+Self-hosted Amharic ASR FastAPI for FieldVoice.
 
+Model: SaarAI/Amharic-ASR-v3 (CC-BY-4.0) — African Amharic CTC + KenLM.
 Run on Google Colab (GPU) or any CUDA host — not on the lean laptop backend.
 
   pip install -r requirements.txt
   uvicorn app:app --host 0.0.0.0 --port 7860
 
-Then expose with cloudflared/ngrok and set ASR_ENDPOINT_URL on the laptop.
-
-Model: facebook/omniASR-CTC-300M (MIT) via model_card omniASR_CTC_300M.
-Audio must be WAV/FLAC, mono, preferably 16 kHz, under ~40 seconds.
+Expose with cloudflared/ngrok and set ASR_ENDPOINT_URL on the laptop.
+Audio: preferably 16 kHz mono WAV; keep clips under ~40 seconds.
 """
 
 from __future__ import annotations
@@ -22,10 +21,10 @@ from typing import Optional
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-MODEL_CARD = "omniASR_CTC_300M"
-DEFAULT_LANG = "amh_Ethi"
+MODEL_ID = "SaarAI/Amharic-ASR-v3"
+DEFAULT_LANG = "amh"
 
-app = FastAPI(title="FieldVoice ASR", version="0.1.0")
+app = FastAPI(title="FieldVoice ASR", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -39,10 +38,16 @@ _pipeline = None
 def get_pipeline():
     global _pipeline
     if _pipeline is None:
-        from omnilingual_asr.models.inference.pipeline import ASRInferencePipeline
+        import torch
+        from transformers import pipeline
 
-        # device=None lets the library pick CUDA when available
-        _pipeline = ASRInferencePipeline(model_card=MODEL_CARD, device=None)
+        device = 0 if torch.cuda.is_available() else -1
+        # pipeline loads Wav2Vec2ProcessorWithLM when KenLM assets are present
+        _pipeline = pipeline(
+            "automatic-speech-recognition",
+            model=MODEL_ID,
+            device=device,
+        )
     return _pipeline
 
 
@@ -53,10 +58,18 @@ def load_model() -> None:
 
 @app.get("/health")
 def health() -> dict:
+    cuda = False
+    try:
+        import torch
+
+        cuda = bool(torch.cuda.is_available())
+    except Exception:  # noqa: BLE001
+        cuda = False
     return {
         "status": "ok",
-        "model_card": MODEL_CARD,
+        "model_card": MODEL_ID,
         "model_loaded": _pipeline is not None,
+        "cuda": cuda,
     }
 
 
@@ -65,7 +78,7 @@ async def transcribe(
     file: UploadFile = File(...),
     lang: Optional[str] = Form(DEFAULT_LANG),
 ) -> dict:
-    """Accept a short audio file; return Amharic/Oromo transcript text."""
+    """Accept a short audio file; return Amharic transcript text."""
     suffix = Path(file.filename or "audio.wav").suffix.lower() or ".wav"
     if suffix not in {".wav", ".flac", ".mp3", ".webm", ".m4a", ".ogg"}:
         raise HTTPException(status_code=400, detail=f"Unsupported audio type: {suffix}")
@@ -80,31 +93,30 @@ async def transcribe(
             tmp.write(raw)
             tmp_path = Path(tmp.name)
 
-        pipeline = get_pipeline()
+        pipe = get_pipeline()
         language = (lang or DEFAULT_LANG).strip() or DEFAULT_LANG
         t0 = time.perf_counter()
 
-        # CTC cards ignore language conditioning; still accept `lang` for API
-        # compatibility with LLM variants and for client logging.
-        try:
-            texts = pipeline.transcribe(
-                [str(tmp_path)],
-                lang=[language],
-                batch_size=1,
-            )
-        except TypeError:
-            texts = pipeline.transcribe([str(tmp_path)], batch_size=1)
-
+        # chunk_length_s helps longer field clips; laptop still prefers <40s
+        result = pipe(
+            str(tmp_path),
+            chunk_length_s=20,
+            stride_length_s=(4, 2),
+        )
         latency = time.perf_counter() - t0
-        transcript = (texts[0] if texts else "") or ""
-        if isinstance(transcript, (list, tuple)):
-            transcript = " ".join(str(x) for x in transcript)
+
+        if isinstance(result, dict):
+            transcript = result.get("text") or ""
+        elif isinstance(result, list) and result:
+            transcript = result[0].get("text", "") if isinstance(result[0], dict) else str(result[0])
+        else:
+            transcript = str(result or "")
 
         return {
             "transcript": str(transcript).strip(),
             "language": language,
             "latency_sec": round(latency, 3),
-            "model_card": MODEL_CARD,
+            "model_card": MODEL_ID,
         }
     except HTTPException:
         raise

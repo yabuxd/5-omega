@@ -36,12 +36,12 @@ npm run dev
 
 ## Minute 3–4 — Architecture & eval
 
-- Pipeline: browser → FastAPI → remote `omniASR_CTC_300M` → deterministic extractor → Supabase.
+- Pipeline: browser → FastAPI → remote `SaarAI/Amharic-ASR-v3` → deterministic extractor → Supabase.
 - Extraction: 22 synthetic cases, **0% invented fields**, field accuracy 1.0 (see README).
 - ASR WER/CER: only quote numbers after `python eval/eval_asr.py` against WAXAL.
 
 ## Minute 4–5 — Responsible AI & roadmap
 
-- Apache 2.0 code; MIT Omnilingual ASR; WAXAL CC BY-SA 4.0; Leyu/hackathon credit.
+- Apache 2.0 code; SaarAI Amharic-ASR-v3 (CC-BY-4.0); WAXAL CC BY-SA 4.0; Leyu/hackathon credit.
 - Limitations: noise, dialect, number words, speaking sensitive details aloud.
 - Roadmap: offline path, HEW usability validation, stronger ASR eval coverage.

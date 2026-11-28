@@ -1,4 +1,4 @@
-"""Local ASR client: normalize audio → remote Omnilingual ASR endpoint."""
+"""Local ASR client: normalize audio → remote FieldVoice ASR endpoint."""
 
 from __future__ import annotations
 
@@ -139,7 +139,7 @@ async def transcribe_upload(
             "latency_sec": float(payload.get("latency_sec") or 0.0),
             "model_id": payload.get("model_card")
             or payload.get("model_id")
-            or "omniASR_CTC_300M",
+            or "SaarAI/Amharic-ASR-v3",
             "duration_sec": round(duration_sec, 3),
         }
     finally:
