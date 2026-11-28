@@ -48,3 +48,9 @@
 - **Action:** Fast-forwarded planning docs onto local `main`; `origin/main` still requires PR merges. Opened PR #1 (`chore/merge-planning-docs`). Repository ruleset `no-penetration` requires **3 approving reviews** (admin merge also blocked). Portion loop continues via feature branches + PRs until rules allow merge.
 - **Action:** Branch `feat/phase-0-hygiene` from planning tip. Added `.gitignore`, `backend/.env.example`, `backend/requirements.txt`, `backend/schema.sql` (Supabase `reports` table).
 - **Next:** Push Phase 0 PR; then Phase 1 ASR service on `feat/phase-1-asr`.
+
+## Step 11: Phase 1 ASR client + remote service (2026-11-28)
+- **Action:** Branch `feat/phase-1-asr`. Added `asr_service/app.py` (`omniASR_CTC_300M`, `POST /transcribe`), Colab tunnel guide, and lean `backend/asr.py` (imageio-ffmpeg → 16 kHz mono WAV → remote endpoint, 503-style unavailable errors).
+- **Action:** Stored UI showcase reference at `docs/assets/FieldVoice_UI_Showcase.jpg` for Phase 4 dark/red mobile UI.
+- **Note:** Stacked on Phase 0 tip because `main` merges remain blocked by 3-review ruleset.
+- **Next:** Phase 2 deterministic Amharic extractor + synthetic eval cases.
