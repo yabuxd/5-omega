@@ -43,3 +43,8 @@
 ## Step 9: Complete Implementation Plan
 - **Action:** Created `docs/IMPLEMENTATION_PLAN.md` detailing the minimal repo structure, Supabase SQL schema, remote-GPU `omniASR-CTC-300M` service, WAXAL streaming evaluation, deterministic Amharic extractor + 20-case synthetic test suite, FastAPI endpoints, React/Vite UI components, 4-person parallel tracks, and Tibeb Events submission checklist.
 - **Next:** Create `feat/asr-eval` or `feat/backend` branch and begin Phase 0/1 once the user confirms.
+
+## Step 10: Portion loop kickoff + Phase 0 hygiene (2026-11-28)
+- **Action:** Fast-forwarded planning docs onto local `main`; `origin/main` still requires PR merges. Opened PR #1 (`chore/merge-planning-docs`). Repository ruleset `no-penetration` requires **3 approving reviews** (admin merge also blocked). Portion loop continues via feature branches + PRs until rules allow merge.
+- **Action:** Branch `feat/phase-0-hygiene` from planning tip. Added `.gitignore`, `backend/.env.example`, `backend/requirements.txt`, `backend/schema.sql` (Supabase `reports` table).
+- **Next:** Push Phase 0 PR; then Phase 1 ASR service on `feat/phase-1-asr`.
