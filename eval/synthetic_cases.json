@@ -1,0 +1,205 @@
+[
+  {
+    "id": "full_basic",
+    "transcript": "ቤት ቁጥር 1042። የቤተሰብ አባላት አምስት ናቸው። ልጆች ሁለት አሉ። ውሃ ከቧንቧ ይገኛል እና ሽንት ቤት አለ።",
+    "expected": {
+      "household_ref": "HH-1042",
+      "household_members_count": 5,
+      "children_count": 2,
+      "water_sanitation_notes_contains": ["ውሃ", "ሽንት ቤት"]
+    }
+  },
+  {
+    "id": "spoken_numbers",
+    "transcript": "የቤት ቁጥር ሃያ አንድ። ቤተሰብ አባላት ስምንት ናቸው። ህጻናት ሦስት አሉ።",
+    "expected": {
+      "household_ref": "HH-21",
+      "household_members_count": 8,
+      "children_count": 3
+    }
+  },
+  {
+    "id": "arabic_digits",
+    "transcript": "HH-77 ቤተሰብ 4 ሰዎች። ልጆች 1። ንጽህና ጥሩ ነው።",
+    "expected": {
+      "household_ref": "HH-77",
+      "household_members_count": 4,
+      "children_count": 1,
+      "water_sanitation_notes_contains": ["ንጽህና"]
+    }
+  },
+  {
+    "id": "zero_children",
+    "transcript": "ቤት ቁጥር 12። የቤተሰብ አባላት ሁለት ናቸው። ልጆች የሉም።",
+    "expected": {
+      "household_ref": "HH-12",
+      "household_members_count": 2,
+      "children_count": 0
+    }
+  },
+  {
+    "id": "missing_ref",
+    "transcript": "ዛሬ ቤተሰብ አባላት ስድስት አሉ። ልጆች አራት ናቸው። ውሃ ከጉድጓድ ነው።",
+    "expected": {
+      "household_ref": null,
+      "household_members_count": 6,
+      "children_count": 4,
+      "water_sanitation_notes_contains": ["ውሃ"]
+    }
+  },
+  {
+    "id": "missing_counts",
+    "transcript": "ቤት ቁጥር 901። ውሃ አቅርቦት ተቋርጧል። መጸዳጃ ቤት አልተገኘም።",
+    "expected": {
+      "household_ref": "HH-901",
+      "household_members_count": null,
+      "children_count": null,
+      "water_sanitation_notes_contains": ["ውሃ", "መጸዳጃ"]
+    }
+  },
+  {
+    "id": "children_exceed_members",
+    "transcript": "የቤተሰብ አባላት ሦስት ናቸው። ልጆች አምስት አሉ።",
+    "expected": {
+      "household_members_count": 3,
+      "children_count": 5,
+      "expect_warning_substring": "exceeds"
+    }
+  },
+  {
+    "id": "ethiopic_numerals",
+    "transcript": "ቤተሰብ አባላት ፯ ናቸው። ልጆች ፪ አሉ። ቤት ቁጥር ፲።",
+    "expected": {
+      "household_ref": "HH-10",
+      "household_members_count": 7,
+      "children_count": 2
+    }
+  },
+  {
+    "id": "sanitation_only",
+    "transcript": "ቆሻሻ በአካባቢው ተከማችቷል። ንጽህና ደካማ ነው።",
+    "expected": {
+      "household_ref": null,
+      "household_members_count": null,
+      "children_count": null,
+      "water_sanitation_notes_contains": ["ቆሻሻ", "ንጽህና"]
+    }
+  },
+  {
+    "id": "observations_leftover",
+    "transcript": "ቤት ቁጥር 55። የቤተሰብ አባላት አራት። እናት የእርግዝና ክትትል ቀጠሮ አላት።",
+    "expected": {
+      "household_ref": "HH-55",
+      "household_members_count": 4,
+      "additional_observations_contains": ["እርግዝና"]
+    }
+  },
+  {
+    "id": "teen_compound",
+    "transcript": "የቤተሰብ አባላት አስራ ሁለት ናቸው። ልጆች አስራ አንድ አሉ።",
+    "expected": {
+      "household_members_count": 12,
+      "children_count": 11
+    }
+  },
+  {
+    "id": "partial_noise",
+    "transcript": "እሺ እሺ ቤተሰብ ሰዎች አምስት ልጆች ሁለት ውሃ አለ።",
+    "expected": {
+      "household_members_count": 5,
+      "children_count": 2,
+      "water_sanitation_notes_contains": ["ውሃ"]
+    }
+  },
+  {
+    "id": "empty_transcript",
+    "transcript": "",
+    "expected": {
+      "household_ref": null,
+      "household_members_count": null,
+      "children_count": null,
+      "must_not_invent_counts": true
+    }
+  },
+  {
+    "id": "no_hallucination_on_unrelated",
+    "transcript": "ሰላም ነው። ዛሬ ቀጠሮ ነበር።",
+    "expected": {
+      "household_ref": null,
+      "household_members_count": null,
+      "children_count": null,
+      "must_not_invent_counts": true
+    }
+  },
+  {
+    "id": "hh_space_format",
+    "transcript": "መለያ HH 308። አባላት 9። ልጆች 3።",
+    "expected": {
+      "household_ref": "HH-308",
+      "household_members_count": 9,
+      "children_count": 3
+    }
+  },
+  {
+    "id": "latrine_keyword",
+    "transcript": "ሽንት ቤት አለ ግን ውሃ የለም። የቤተሰብ አባላት ሰባት።",
+    "expected": {
+      "household_members_count": 7,
+      "water_sanitation_notes_contains": ["ሽንት ቤት", "ውሃ"]
+    }
+  },
+  {
+    "id": "children_word_zero",
+    "transcript": "አባላት አራት ናቸው። ልጆች ዜሮ ናቸው።",
+    "expected": {
+      "household_members_count": 4,
+      "children_count": 0
+    }
+  },
+  {
+    "id": "date_iso",
+    "transcript": "ቀን 2026-11-20። ቤት ቁጥር 44። አባላት 3።",
+    "expected": {
+      "household_ref": "HH-44",
+      "visit_date": "2026-11-20",
+      "household_members_count": 3
+    }
+  },
+  {
+    "id": "mixed_english_admin",
+    "transcript": "Household ID HH-100። አባላት አምስት። ልጆች ሁለት። latrine አለ። ውሃ ጥሩ ነው።",
+    "expected": {
+      "household_ref": "HH-100",
+      "household_members_count": 5,
+      "children_count": 2,
+      "water_sanitation_notes_contains": ["ውሃ"]
+    }
+  },
+  {
+    "id": "large_household",
+    "transcript": "ቤት ቁጥር 2001። የቤተሰብ አባላት ሃያ ናቸው። ልጆች አስር አሉ። ንጽህና መካከለኛ ነው።",
+    "expected": {
+      "household_ref": "HH-2001",
+      "household_members_count": 20,
+      "children_count": 10,
+      "water_sanitation_notes_contains": ["ንጽህና"]
+    }
+  },
+  {
+    "id": "only_members",
+    "transcript": "ሰዎች ስድስት ናቸው በቤቱ ውስጥ።",
+    "expected": {
+      "household_members_count": 6,
+      "children_count": null
+    }
+  },
+  {
+    "id": "negation_sanitation",
+    "transcript": "ቤት ቁጥር 15። ሽንት ቤት አልተገኘም። ውሃ ከወንዝ ነው። አባላት አምስት።",
+    "expected": {
+      "household_ref": "HH-15",
+      "household_members_count": 5,
+      "water_sanitation_notes_contains": ["ሽንት ቤት", "ውሃ"]
+    }
+  }
+]
