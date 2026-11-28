@@ -54,3 +54,8 @@
 - **Action:** Stored UI showcase reference at `docs/assets/FieldVoice_UI_Showcase.jpg` for Phase 4 dark/red mobile UI.
 - **Note:** Stacked on Phase 0 tip because `main` merges remain blocked by 3-review ruleset.
 - **Next:** Phase 2 deterministic Amharic extractor + synthetic eval cases.
+
+## Step 12: Phase 2 Amharic extractor + synthetic eval (2026-11-28)
+- **Action:** Branch `feat/phase-2-extractor`. Added `backend/extractor.py` (Amharic/Ethiopic/Arabic number normalization, keyword windows, sanity warnings) plus `eval/synthetic_cases.json` (22 cases) and `eval/eval_extraction.py`.
+- **Result:** Field accuracy 1.0 across asserted fields; invented-field rate 0.0.
+- **Next:** Phase 3 FastAPI + Supabase (`feat/phase-3-api`).
