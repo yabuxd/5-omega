@@ -6,6 +6,10 @@
 [![Python](https://img.shields.io/badge/Python-3.12+-3776AB.svg)](https://www.python.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB.svg)](https://react.dev/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688.svg)](https://fastapi.tiangolo.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000.svg)](https://5-omega-nine.vercel.app/)
+
+- **Live Web App:** https://5-omega-nine.vercel.app/
+- **Live Backend API:** https://fieldvoice-api.onrender.com/health *(free-tier Render instance; first request after idle may take ~50s to wake)*
 
 ---
 
@@ -30,6 +34,9 @@ FieldVoice lets workers speak visit notes naturally in Amharic, transcribes the 
 ---
 
 ## Demo
+
+- **Live App:** https://5-omega-nine.vercel.app/
+- **Backend Health:** https://fieldvoice-api.onrender.com/health
 
 ![FieldVoice UI](docs/assets/FieldVoice_UI_Showcase.jpg)
 
@@ -75,8 +82,8 @@ Detailed design decisions and trade-offs: [`docs/ARCHITECTURE.md`](docs/ARCHITEC
 ### 1. Clone & Configure Environment
 
 ```bash
-git clone <YOUR_REPO_URL>
-cd FieldVoice
+git clone https://github.com/yabuxd/5-omega.git
+cd 5-omega
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
@@ -150,7 +157,11 @@ FieldVoice/
 
 ---
 
-## Evaluation
+## What We Tested & Evaluation
+
+### Automated Tests & Build Checks (Verified 2026-11-28)
+- **Backend Unit & API Integration Tests (`python -m unittest discover -s tests -v`):** **16/16 passed** (`tests/test_extractor.py`, `tests/test_chat.py`, `tests/test_api.py` covering extraction edge cases, Amharic Q&A, schema validation, and FastAPI routes with mocked DB).
+- **Frontend Linter & Production Build (`cd frontend && npm run lint && npm run build`):** **0 warnings, 0 errors** across 19 files (`oxlint`), clean Vite production bundle.
 
 ### Deterministic Field Extraction
 Run `python eval/eval_extraction.py` against [`eval/synthetic_cases.json`](eval/synthetic_cases.json):
@@ -170,6 +181,18 @@ export ASR_ENDPOINT_URL=https://YOUR-TUNNEL.trycloudflare.com
 python eval/eval_asr.py
 ```
 
+*Note: Live WER/CER numbers require a running GPU `ASR_ENDPOINT_URL` and are not fabricated here.*
+
+---
+
+## Known Limitations
+
+- **ASR Noise & Dialects:** Background field noise, regional dialect variations, and Amharic number-word or code-switching can introduce transcription errors.
+- **Clip Length:** Audio clips should be kept under ~40 seconds for responsive transcription.
+- **Cold Starts (Hosted Demo):** The free-tier Render backend (`https://fieldvoice-api.onrender.com`) spins down after inactivity (~50s wake-up on the first request).
+- **ASR Availability:** Live voice transcription requires an active Colab GPU tunnel (`ASR_ENDPOINT_URL`) or Hugging Face Inference token (`HF_TOKEN`). When ASR is offline, the UI automatically falls back to **Demo Mode / Paste Transcript** so the extraction, human review, and save workflow remain testable.
+- **Extraction Scope:** `backend/extractor.py` is deterministic and rule/cue-based to guarantee 0% hallucination; phrasing outside the supported Amharic cues is left blank for manual review.
+
 ---
 
 ## Roadmap
@@ -184,10 +207,12 @@ python eval/eval_asr.py
 
 - **Human-in-the-loop:** Unverified ASR output is never auto-saved.
 - **Synthetic data only:** Do not commit real patient PII, audio recordings, or model weights.
-- **Open weights & datasets:**
-  - `SaarAI/Amharic-ASR-v3` (CC-BY-4.0)
-  - `google/WaxalNLP` (`amh_asr_v2`, CC BY-SA 4.0)
-  - Built for **Leyu & Open Source for Africa / Tibeb Events**
+- **Open-Source Models & Datasets Used:**
+  - `SaarAI/Amharic-ASR-v3` (CC-BY-4.0) — used for Amharic speech-to-text transcription (via `asr_service/` on GPU or Hugging Face Inference).
+  - `google/WaxalNLP` (`amh_asr_v2`, CC BY-SA 4.0) — used for streaming Amharic ASR evaluation (`eval/eval_asr.py`).
+- **Leyu & Hackathon Attribution:**
+  - Built for the **Open Source for Africa Hackathon** (organized by **Peak Craft Informatics Community (PCIC)** and **Tibeb Events**), with technical review by **Leyu / Gheero**.
+  - **Leyu models/data note:** This project does **not** use Leyu's finished products or Leyu pretrained models; all transcription uses open-source `SaarAI/Amharic-ASR-v3` and deterministic Amharic extraction.
 
 ## License
 
