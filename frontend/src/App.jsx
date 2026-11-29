@@ -1,17 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { DesktopNav, MobileBottomNav } from './components/AppNav'
-import {
-  HomeScreen,
-  ManualTranscriptFallback,
-  ProfileScreen,
-  RecordScreen,
-  ReportChatDrawer,
-  ReportDetailScreen,
-  ReportsScreen,
-  ReviewScreen,
-  SplashScreen,
-  SuccessScreen,
-} from './components/screens'
+import { ReportChatDrawer } from './components/ReportChatDrawer'
+import { HomeScreen } from './screens/HomeScreen'
+import { ManualTranscriptFallback } from './screens/ManualTranscriptScreen'
+import { ProfileScreen } from './screens/ProfileScreen'
+import { RecordScreen } from './screens/RecordScreen'
+import { ReportDetailScreen } from './screens/ReportDetailScreen'
+import { ReportsScreen } from './screens/ReportsScreen'
+import { ReviewScreen } from './screens/ReviewScreen'
+import { SplashScreen } from './screens/SplashScreen'
+import { SuccessScreen } from './screens/SuccessScreen'
 import {
   chatReports,
   extractTranscript,
@@ -84,8 +82,19 @@ export default function App() {
   }, [screen])
 
   useEffect(() => {
-    if (screen === 'home' || screen === 'reports') refreshReports()
-  }, [screen, refreshReports])
+    if (screen !== 'home' && screen !== 'reports') return
+    let active = true
+    listReports()
+      .then((rows) => {
+        if (active) setReports(Array.isArray(rows) ? rows : [])
+      })
+      .catch(() => {
+        // Supabase may be unset during UI-only demos
+      })
+    return () => {
+      active = false
+    }
+  }, [screen])
 
   useEffect(() => {
     return () => {

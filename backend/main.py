@@ -6,7 +6,7 @@ import os
 from typing import Any, Optional
 
 from dotenv import load_dotenv
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 
@@ -17,10 +17,16 @@ from extractor import extract
 
 load_dotenv()
 
-app = FastAPI(title="FieldVoice API", version="0.1.0")
+_cors_origins = [
+    origin.strip()
+    for origin in os.getenv("CORS_ALLOW_ORIGINS", "*").split(",")
+    if origin.strip()
+]
+
+app = FastAPI(title="FieldVoice API", version="1.0.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_cors_origins or ["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -114,9 +120,6 @@ async def create_report(body: ReportCreate) -> dict[str, Any]:
 
     members = body.household_members_count
     children = body.children_count
-    if members is not None and children is not None and children > members:
-        # Allow save (human confirmed) but surface a soft warning in response later
-        pass
 
     payload = {
         "household_ref": body.household_ref or "",
@@ -138,7 +141,7 @@ async def create_report(body: ReportCreate) -> dict[str, Any]:
 
 
 @app.get("/api/reports")
-async def list_reports(limit: int = 50) -> list[dict[str, Any]]:
+async def list_reports(limit: int = Query(50, ge=1, le=100)) -> list[dict[str, Any]]:
     if not db.supabase_configured():
         raise HTTPException(
             status_code=503,
