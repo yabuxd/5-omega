@@ -275,6 +275,7 @@ export default function App() {
               onPaste={() => goManual('')}
               onUpload={processAudioFile}
               onOpenReports={() => goNav('reports')}
+              onOpenProfile={() => goNav('profile')}
             />
           )}
           {screen === 'record' && (
