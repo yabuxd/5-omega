@@ -44,7 +44,7 @@ export function DesktopNav({ active, onChange }) {
 
 export function MobileBottomNav({ active, onChange }) {
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--fv-line)] bg-[rgba(11,11,13,0.94)] backdrop-blur-md md:hidden px-4 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2">
+    <nav className="fixed inset-x-3 bottom-3 z-30 rounded-3xl border border-white/10 bg-[#121216]/95 px-4 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2.5 shadow-[0_-4px_30px_rgba(0,0,0,0.65)] backdrop-blur-md md:hidden">
       <div className="mx-auto flex max-w-lg items-center justify-between">
         {items.map(({ id, label, Icon }) => {
           const on = active === id
@@ -53,12 +53,15 @@ export function MobileBottomNav({ active, onChange }) {
               key={id}
               type="button"
               onClick={() => onChange(id)}
-              className={`flex flex-1 flex-col items-center gap-1 py-1 text-xs transition ${
+              className={`relative flex flex-1 flex-col items-center gap-1 py-1 text-xs transition ${
                 on ? 'text-[var(--fv-red)]' : 'text-[var(--fv-muted)]'
               }`}
             >
-              <Icon size={22} strokeWidth={on ? 2.4 : 1.8} />
+              <Icon size={21} strokeWidth={on ? 2.4 : 1.8} />
               <span>{label}</span>
+              {on && (
+                <span className="mt-0.5 h-0.5 w-8 rounded-full bg-[var(--fv-red)] shadow-[0_0_10px_rgba(225,29,46,0.9)]" />
+              )}
             </button>
           )
         })}

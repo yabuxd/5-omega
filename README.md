@@ -190,7 +190,7 @@ python eval/eval_asr.py
 - **ASR Noise & Dialects:** Background field noise, regional dialect variations, and Amharic number-word or code-switching can introduce transcription errors.
 - **Clip Length:** Audio clips should be kept under ~40 seconds for responsive transcription.
 - **Cold Starts (Hosted Demo):** The free-tier Render backend (`https://fieldvoice-api.onrender.com`) spins down after inactivity (~50s wake-up on the first request).
-- **ASR Availability:** Live voice transcription requires an active Colab GPU tunnel (`ASR_ENDPOINT_URL`) or Hugging Face Inference token (`HF_TOKEN`). When ASR is offline, the UI automatically falls back to **Demo Mode / Paste Transcript** so the extraction, human review, and save workflow remain testable.
+- **Hosted ASR / Open-Source Constraints:** Reliable hosted speech-to-text inference on Hugging Face requires paid credits/endpoints, and proprietary APIs such as ElevenLabs are closed-source (excluded to keep the project 100% open-source). Running `SaarAI/Amharic-ASR-v3` locally on CPU-only laptops (~3 GB free RAM) is not practical, so live voice transcription requires an external GPU host (e.g., Colab tunnel in `ASR_ENDPOINT_URL`). When live ASR is unavailable, the UI automatically falls back to **Demo Mode / Paste Transcript** so the extraction, human review, and save workflow remain testable.
 - **Extraction Scope:** `backend/extractor.py` is deterministic and rule/cue-based to guarantee 0% hallucination; phrasing outside the supported Amharic cues is left blank for manual review.
 
 ---
